@@ -56,7 +56,7 @@ public class MaterialDesignTest {
     }
 
     @Test
-    public void theMaterialAccentIsPurpleAndNotTheRedOfClassic() {
+    public void theMaterialAccentComesFromTheSystemAndNotTheRedOfClassic() {
         LibraryActivity a = open(LibraryActivity.class).get();
         assertEquals(a.getColor(R.color.m_accent), Design.accent(a));
     }

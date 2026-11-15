@@ -6,7 +6,7 @@ short and in plain sentences: the app shows it as plain text.
 
 ## [2.0.0] - 2026-11-15
 
-- Changed: the app has a new default look, Material. It uses a purple accent and large rounded cards, tiles and covers. Settings, under Design, has Material, Classic and New. Material is the default for the app and for the playing screen.
+- Changed: the app has a new default look, Material. Its accent colour is taken from the phone's own colours on Android 12 and newer, so it matches the wallpaper. On Android 8 to 11 it is a fixed blue. It also has large rounded cards, tiles and covers. Settings, under Design, has Material, Classic and New. Material is the default for the app and for the playing screen.
 - Kept: Classic and New are still there. A choice you made before stays as it was. Only a phone that never changed the design sees the new look.
 - Note: the look is set through the app's theme and shapes. Some screens keep their Classic layout, so they now show the new colours and corners but not a new arrangement.
 

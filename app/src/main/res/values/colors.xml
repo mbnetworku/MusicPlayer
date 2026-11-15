@@ -27,8 +27,8 @@
 
     <!-- The New design: a blue accent. -->
     <color name="n_accent">#3B9BFF</color>
-    <!-- The Material design: Material 3 purple (this is the dark-theme value). -->
-    <color name="m_accent">#D0BCFF</color>
+    <!-- The Material design on Android 8 to 11, which have no system accent: a fixed blue (dark-theme value). -->
+    <color name="m_accent">#8AB4F8</color>
     <color name="n_segment_track">#2C2C2E</color>
     <color name="n_segment_on">#636366</color>
     <color name="n_accent_fill">#3B9BFF</color>

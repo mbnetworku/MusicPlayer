@@ -4,8 +4,8 @@ import android.content.Context;
 import android.util.TypedValue;
 
 /**
- * The three designs of the app. Material (the default since 2.0.0) is Material 3 colours and large
- * rounded shapes over the Classic layouts. Classic is the look the app had before. New is the
+ * The three designs of the app. Material (the default since 2.0.0) takes its accent from the phone's
+ * own colours on Android 12 and newer, and has large rounded shapes, over the Classic layouts. Classic is the look the app had before. New is the
  * iOS-style Liquid Glass look: a small glass tab bar and mini player, rounded shapes everywhere, a
  * blue accent and a Now Playing screen with the volume under the buttons.
  *
@@ -19,7 +19,7 @@ import android.util.TypedValue;
 final class Design {
     static final int CLASSIC = 0;
     static final int NEW = 1;
-    /** The default since 2.0.0: Material 3 colours and rounded shapes over the Classic layouts. */
+    /** The default since 2.0.0: the phone's own accent colour and rounded shapes over the Classic layouts. */
     static final int MATERIAL = 2;
 
     private Design() {}

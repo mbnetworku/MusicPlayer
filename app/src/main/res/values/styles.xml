@@ -342,8 +342,8 @@
     </style>
 
     <!-- The New design, laid over AppTheme (Design.apply): a blue accent and rounder shapes. -->
-    <!-- The Material design: the default. Its purple accent and large rounded cards and tiles
-         sit over the normal theme. -->
+    <!-- The Material design: the default. Its accent follows the phone's own colours on Android 12 and
+         newer (see values-night-v31 and values-notnight-v31), and is a fixed blue before that. -->
     <style name="MaterialDesign">
         <item name="android:colorAccent">@color/m_accent</item>
         <item name="android:colorControlActivated">@color/m_accent</item>
