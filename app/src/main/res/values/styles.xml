@@ -342,6 +342,21 @@
     </style>
 
     <!-- The New design, laid over AppTheme (Design.apply): a blue accent and rounder shapes. -->
+    <!-- The Material design: the default. Its purple accent and large rounded cards and tiles
+         sit over the normal theme. -->
+    <style name="MaterialDesign">
+        <item name="android:colorAccent">@color/m_accent</item>
+        <item name="android:colorControlActivated">@color/m_accent</item>
+        <item name="appAccent">@color/m_accent</item>
+        <item name="appAccentFill">@color/m_accent</item>
+        <item name="appArt">@drawable/m_bg_art</item>
+        <item name="appArtBig">@drawable/m_bg_art_big</item>
+        <item name="appCard">@drawable/m_bg_card</item>
+        <item name="appPillTint">@drawable/m_bg_pill_tint</item>
+        <item name="appSearch">@drawable/m_bg_search</item>
+        <item name="appTile">@drawable/m_bg_tile</item>
+    </style>
+
     <style name="NewDesign">
         <item name="android:colorAccent">@color/n_accent</item>
         <item name="android:colorControlActivated">@color/n_accent</item>

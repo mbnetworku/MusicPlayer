@@ -176,9 +176,10 @@
     <string name="set_design">Design</string>
     <string name="set_design_app">App design</string>
     <string name="set_design_player">Playing screen</string>
+    <string name="design_material">Material</string>
     <string name="design_classic">Classic</string>
     <string name="design_new">New</string>
-    <string name="set_design_sub">Classic is the look you know. New is the iOS Liquid Glass look: a slim glass tab bar and mini player, rounded shapes, a blue accent and the volume under the buttons. Choose the playing screen on its own, for example New everywhere and Classic in the car.</string>
+    <string name="set_design_sub">Material is the default: Material 3 colours and large rounded shapes. Classic is the look the app had before. New is the iOS Liquid Glass look: a slim glass tab bar and mini player, rounded shapes and the volume under the buttons. Choose the playing screen on its own, for example New everywhere and Classic in the car.</string>
     <string name="set_glass">Liquid glass</string>
     <string name="set_glass_sub">Frosted glass panels.</string>
 

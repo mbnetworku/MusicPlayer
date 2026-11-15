@@ -4,12 +4,13 @@ import android.content.Context;
 import android.util.TypedValue;
 
 /**
- * The two designs of the app. Classic is the look the app has always had. New is the iOS-style
- * Liquid Glass look: a small glass tab bar and mini player, rounded shapes everywhere, a blue
- * accent and a Now Playing screen with the volume under the buttons.
+ * The three designs of the app. Material (the default since 2.0.0) is Material 3 colours and large
+ * rounded shapes over the Classic layouts. Classic is the look the app had before. New is the
+ * iOS-style Liquid Glass look: a small glass tab bar and mini player, rounded shapes everywhere, a
+ * blue accent and a Now Playing screen with the volume under the buttons.
  *
  * <p>The app design and the playing screen are chosen separately, so the playing screen can stay
- * Classic while the rest of the app is New (and the other way round). Classic is the default.
+ * Classic while the rest of the app is New (and the other way round). Material is the default.
  *
  * <p>Colours and shapes that differ are read through theme attributes ({@code appAccent},
  * {@code appArt} ...). The New design is a theme overlay ({@code R.style.NewDesign}) laid over the
@@ -18,6 +19,8 @@ import android.util.TypedValue;
 final class Design {
     static final int CLASSIC = 0;
     static final int NEW = 1;
+    /** The default since 2.0.0: Material 3 colours and rounded shapes over the Classic layouts. */
+    static final int MATERIAL = 2;
 
     private Design() {}
 
@@ -26,7 +29,7 @@ final class Design {
         return Prefs.get(c).design() == NEW;
     }
 
-    /** True when the Now Playing screen (full screen on a phone, the left panel in a car) is New. */
+    /** True when the Now Playing screen (full screen on a phone, the left panel in a car) uses the New layout. */
     static boolean playerNew(Context c) {
         return Prefs.get(c).playerDesign() == NEW;
     }
@@ -34,6 +37,12 @@ final class Design {
     /** Lays the New design's colours and shapes over a context's theme. Does nothing for Classic. */
     static void apply(Context c) {
         if (isNew(c)) c.getTheme().applyStyle(R.style.NewDesign, true);
+        else if (isMaterial(c)) c.getTheme().applyStyle(R.style.MaterialDesign, true);
+    }
+
+    /** True when the app uses the Material design (the default). */
+    static boolean isMaterial(Context c) {
+        return Prefs.get(c).design() == MATERIAL;
     }
 
     /** The accent colour of the current design (red in Classic, blue in New). */

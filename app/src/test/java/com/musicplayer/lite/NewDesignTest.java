@@ -59,9 +59,9 @@ public class NewDesignTest {
     // ---- the setting -------------------------------------------------------------------------------
 
     @Test
-    public void classicIsTheDefaultForTheAppAndForThePlayingScreen() {
-        assertEquals(Design.CLASSIC, prefs.design());
-        assertEquals(Design.CLASSIC, prefs.playerDesign());
+    public void materialIsTheDefaultForTheAppAndForThePlayingScreen() {
+        assertEquals(Design.MATERIAL, prefs.design());
+        assertEquals(Design.MATERIAL, prefs.playerDesign());
         assertFalse(Design.isNew(app));
         assertFalse(Design.playerNew(app));
     }
@@ -71,12 +71,12 @@ public class NewDesignTest {
         SettingsActivity a = open(SettingsActivity.class).get();
         RadioGroup app = a.findViewById(R.id.design_group);
         RadioGroup player = a.findViewById(R.id.player_design_group);
-        assertEquals(R.id.design_classic, app.getCheckedRadioButtonId());
-        assertEquals(R.id.player_design_classic, player.getCheckedRadioButtonId());
+        assertEquals(R.id.design_material, app.getCheckedRadioButtonId());
+        assertEquals(R.id.player_design_material, player.getCheckedRadioButtonId());
 
         app.check(R.id.design_new);
         assertEquals(Design.NEW, prefs.design());
-        assertEquals("the playing screen is chosen on its own", Design.CLASSIC, prefs.playerDesign());
+        assertEquals("the playing screen is chosen on its own", Design.MATERIAL, prefs.playerDesign());
 
         SettingsActivity b = open(SettingsActivity.class).get();
         ((RadioGroup) b.findViewById(R.id.player_design_group)).check(R.id.player_design_new);
@@ -173,6 +173,7 @@ public class NewDesignTest {
 
     @Test
     public void theAccentIsBlueInTheNewDesignAndRedInClassic() {
+        prefs.setDesign(Design.CLASSIC);
         LibraryActivity classic = open(LibraryActivity.class).get();
         assertEquals(classic.getColor(R.color.accent_text), Design.accent(classic));
         prefs.setDesign(Design.NEW);

@@ -88,6 +88,15 @@
                     android:orientation="horizontal">
 
                     <RadioButton
+
+                        android:id="@+id/design_material"
+
+                        style="@style/SegmentRadio"
+
+                        android:text="@string/design_material" />
+
+
+                    <RadioButton
                         android:id="@+id/design_classic"
                         style="@style/SegmentRadioNew"
                         android:text="@string/design_classic" />
@@ -135,6 +144,15 @@
                     android:layout_marginBottom="10dp"
                     android:background="@drawable/n_bg_segment_track"
                     android:orientation="horizontal">
+
+                    <RadioButton
+
+                        android:id="@+id/player_design_material"
+
+                        style="@style/SegmentRadio"
+
+                        android:text="@string/design_material" />
+
 
                     <RadioButton
                         android:id="@+id/player_design_classic"

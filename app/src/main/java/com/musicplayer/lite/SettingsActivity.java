@@ -100,26 +100,40 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
 
     // ---- design ---------------------------------------------------------------------------------------
 
-    /** Classic or New for the whole app, and Classic or New for the playing screen on its own. */
+    /** Material, Classic or New for the whole app, and the same three for the playing screen on its own. */
     private void bindDesign() {
         final RadioGroup app = findViewById(R.id.design_group);
-        app.check(prefs.design() == Design.NEW ? R.id.design_new : R.id.design_classic);
+        app.check(designButton(prefs.design(), false));
         app.setOnCheckedChangeListener((g, id) -> {
-            final int chosen = id == R.id.design_new ? Design.NEW : Design.CLASSIC;
+            final int chosen = designOf(id, false);
             if (chosen == prefs.design()) return;
             g.setOnCheckedChangeListener(null);   // the screen is rebuilt; keep the new choice as shown
             prefs.setDesign(chosen);
             recreate();
         });
         final RadioGroup player = findViewById(R.id.player_design_group);
-        player.check(prefs.playerDesign() == Design.NEW ? R.id.player_design_new : R.id.player_design_classic);
+        player.check(designButton(prefs.playerDesign(), true));
         player.setOnCheckedChangeListener((g, id) -> {
-            final int chosen = id == R.id.player_design_new ? Design.NEW : Design.CLASSIC;
+            final int chosen = designOf(id, true);
             if (chosen == prefs.playerDesign()) return;
             g.setOnCheckedChangeListener(null);
             prefs.setPlayerDesign(chosen);
             recreate();
         });
+    }
+
+    /** The button of a design in the app choice, or in the playing-screen choice. */
+    private static int designButton(int design, boolean player) {
+        if (design == Design.NEW) return player ? R.id.player_design_new : R.id.design_new;
+        if (design == Design.CLASSIC) return player ? R.id.player_design_classic : R.id.design_classic;
+        return player ? R.id.player_design_material : R.id.design_material;
+    }
+
+    /** The design a button of the app choice, or of the playing-screen choice, stands for. */
+    private static int designOf(int id, boolean player) {
+        if (id == (player ? R.id.player_design_new : R.id.design_new)) return Design.NEW;
+        if (id == (player ? R.id.player_design_classic : R.id.design_classic)) return Design.CLASSIC;
+        return Design.MATERIAL;
     }
 
     // ---- appearance --------------------------------------------------------------------------------

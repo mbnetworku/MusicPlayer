@@ -1,0 +1,85 @@
+package com.musicplayer.lite;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Application;
+import android.widget.RadioGroup;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+
+/** The Material design: the default look since 2.0.0. Classic and New stay available. */
+@RunWith(RobolectricTestRunner.class)
+public class MaterialDesignTest {
+    private Application app;
+    private Prefs prefs;
+
+    @Before
+    public void setUp() throws Exception {
+        app = RuntimeEnvironment.getApplication();
+        TestMedia.install(app);
+        prefs = Prefs.get(app);
+    }
+
+    private static <T extends android.app.Activity> ActivityController<T> open(Class<T> type) {
+        ActivityController<T> c = Robolectric.buildActivity(type).setup();
+        TestMedia.idle();
+        return c;
+    }
+
+    @Test
+    public void aFreshInstallUsesMaterialForTheAppAndThePlayingScreen() {
+        assertTrue(Design.isMaterial(app));
+        assertFalse("Material uses the Classic layouts", Design.isNew(app));
+        assertFalse(Design.playerNew(app));
+    }
+
+    @Test
+    public void aChoiceMadeBeforeIsKept() {
+        prefs.setDesign(Design.CLASSIC);
+        prefs.setPlayerDesign(Design.NEW);
+        assertEquals(Design.CLASSIC, prefs.design());
+        assertEquals(Design.NEW, prefs.playerDesign());
+    }
+
+    @Test
+    public void anUnknownStoredValueFallsBackToMaterial() {
+        app.getSharedPreferences("player", android.content.Context.MODE_PRIVATE).edit().putInt("design", 17).commit();
+        assertEquals(Design.MATERIAL, Prefs.get(app).design());
+    }
+
+    @Test
+    public void theMaterialAccentIsPurpleAndNotTheRedOfClassic() {
+        LibraryActivity a = open(LibraryActivity.class).get();
+        assertEquals(a.getColor(R.color.m_accent), Design.accent(a));
+    }
+
+    @Test
+    public void theSettingsScreenOffersThreeChoicesAndSavesEachOne() {
+        RadioGroup app = open(SettingsActivity.class).get().findViewById(R.id.design_group);
+        assertEquals(3, app.getChildCount());
+        app.check(R.id.design_classic);
+        assertEquals(Design.CLASSIC, prefs.design());
+
+        // The screen is rebuilt after each change, so each choice is made on a fresh screen.
+        app = open(SettingsActivity.class).get().findViewById(R.id.design_group);
+        app.check(R.id.design_material);
+        assertEquals(Design.MATERIAL, prefs.design());
+
+        RadioGroup player = open(SettingsActivity.class).get().findViewById(R.id.player_design_group);
+        assertEquals(3, player.getChildCount());
+        player.check(R.id.player_design_new);
+        assertEquals(Design.NEW, prefs.playerDesign());
+
+        player = open(SettingsActivity.class).get().findViewById(R.id.player_design_group);
+        player.check(R.id.player_design_material);
+        assertEquals(Design.MATERIAL, prefs.playerDesign());
+    }
+}

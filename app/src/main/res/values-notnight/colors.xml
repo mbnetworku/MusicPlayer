@@ -9,6 +9,7 @@
     <color name="text_secondary">#6C6C70</color>
     <color name="text_tertiary">#75757A</color>
     <color name="accent">#E5202B</color>
+    <color name="m_accent">#6750A4</color>
     <color name="accent_text">#D70015</color>
     <color name="on_accent">#FFFFFF</color>
     <color name="outline">#C6C6C8</color>

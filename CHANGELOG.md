@@ -4,6 +4,12 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [2.0.0] - 2026-11-15
+
+- Changed: the app has a new default look, Material. It uses a purple accent and large rounded cards, tiles and covers. Settings, under Design, has Material, Classic and New. Material is the default for the app and for the playing screen.
+- Kept: Classic and New are still there. A choice you made before stays as it was. Only a phone that never changed the design sees the new look.
+- Note: the look is set through the app's theme and shapes. Some screens keep their Classic layout, so they now show the new colours and corners but not a new arrangement.
+
 ## [1.26.0] - 2026-11-15
 
 - New: a sleep timer. The music stops by itself after 15, 30, 45 or 60 minutes, or at the end of the song that is playing. It gets quieter over the last few seconds, then pauses. Good for falling asleep with music.
