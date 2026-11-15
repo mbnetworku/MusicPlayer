@@ -203,6 +203,53 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
         }
     }
 
+    // ---- sleep timer -------------------------------------------------------------------------------
+
+    static final int[] SLEEP_MINUTES = {15, 30, 45, 60};
+
+    /** "Sleep timer", with what is left when one is running. */
+    protected final String sleepLabel() {
+        final String name = getString(R.string.sleep_timer);
+        if (service == null) return name;
+        if (service.sleepMode() == PlaybackService.SLEEP_END_OF_SONG) {
+            return getString(R.string.sleep_label_song, name);
+        }
+        if (service.sleepMode() == PlaybackService.SLEEP_TIMED) {
+            final int min = (int) Math.max(1, (service.sleepRemainingMs() + 59_999) / 60_000);
+            return getString(R.string.sleep_label_left, name, getResources().getQuantityString(R.plurals.sleep_minutes, min, min));
+        }
+        return name;
+    }
+
+    /** The choices of the sleep timer: the music pauses by itself after a while. */
+    protected final void showSleepMenu() {
+        if (service == null) return;
+        final GlassDialog sheet = GlassDialog.sheet(this).title(R.string.sleep_title);
+        if (service.sleepMode() != PlaybackService.SLEEP_OFF) {
+            sheet.destructiveItem(R.drawable.ic_close, R.string.sleep_off, () -> {
+                if (service != null) service.cancelSleepTimer();
+                toast(R.string.sleep_toast_off);
+            });
+        }
+        for (final int min : SLEEP_MINUTES) {
+            final String label = getResources().getQuantityString(R.plurals.sleep_minutes, min, min);
+            sheet.item(R.drawable.ic_timer, label, () -> {
+                if (service == null) return;
+                service.setSleepTimer(min);
+                android.widget.Toast.makeText(this, getString(R.string.sleep_toast_set, label),
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
+        if (service.currentTrack() != null) {
+            sheet.item(R.drawable.ic_music_note, R.string.sleep_end_of_song, () -> {
+                if (service == null) return;
+                service.sleepAtEndOfSong();
+                toast(R.string.sleep_toast_song);
+            });
+        }
+        sheet.show();
+    }
+
     // ---- the "more" menu of songs, and deleting them ---------------------------------------------
 
     /**
@@ -232,6 +279,9 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
                 allFavorite ? (single ? R.string.action_favorite_remove : R.string.action_favorite_remove_all)
                         : (single ? R.string.action_favorite_add : R.string.action_favorite_add_all),
                 () -> toggleFavorites(tracks, !allFavorite));
+        if (current && service != null) {
+            sheet.item(R.drawable.ic_timer, sleepLabel(), this::showSleepMenu);
+        }
         if (single) {
             sheet.item(R.drawable.ic_info, R.string.action_info, () -> showSongInfo(tracks.get(0)));
         }

@@ -339,4 +339,19 @@
     <string name="widget_style">Style</string>
     <string name="widget_save">Save</string>
     <string name="widget_tap_to_open">Tap to open Music Player</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_title">Stop the music after</string>
+    <string name="sleep_label_left">%1$s: %2$s left</string>
+    <string name="sleep_label_song">%1$s: end of this song</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="sleep_end_of_song">End of this song</string>
+    <string name="sleep_off">Turn the timer off</string>
+    <string name="sleep_toast_set">The music stops in %1$s</string>
+    <string name="sleep_toast_song">The music stops after this song</string>
+    <string name="sleep_toast_off">Sleep timer is off</string>
 </resources>

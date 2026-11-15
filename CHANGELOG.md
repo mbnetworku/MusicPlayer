@@ -4,6 +4,12 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [1.26.0] - 2026-11-15
+
+- New: a sleep timer. The music stops by itself after 15, 30, 45 or 60 minutes, or at the end of the song that is playing. It gets quieter over the last few seconds, then pauses. Good for falling asleep with music.
+- Where: on the playing screen, tap the "..." button next to the song title and choose "Sleep timer". The "..." menu at the top of the library has it too while a song is loaded.
+- The menu shows how much time is left, and "Turn the timer off" stops the timer. Press play again at any time: the timer does not come back by itself.
+
 ## [1.25.4] - 2026-11-14
 
 - Fixed: songs on a USB drive in a car radio with Android 14 that said "Can't play this file". The app now has a third way to open a song: it reads the file itself and gives the bytes to the player. The ways are tried in turn: the music library's address, the file path, then reading the file. The way that works is remembered, also after the app is closed.

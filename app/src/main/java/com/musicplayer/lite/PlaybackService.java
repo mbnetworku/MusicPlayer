@@ -69,6 +69,14 @@ public final class PlaybackService extends Service {
     static final int QUEUE_SAVE_DELAY_MS = 400;
     private static final int ART_PX = 512;
 
+    /** The sleep timer: off, stop at a set time, or stop when the song that is playing ends. */
+    static final int SLEEP_OFF = 0;
+    static final int SLEEP_TIMED = 1;
+    static final int SLEEP_END_OF_SONG = 2;
+    /** The music gets quieter over this long before the sleep timer pauses it. */
+    static final int SLEEP_FADE_MS = 6000;
+    private static final int SLEEP_FADE_STEP_MS = 250;
+
     private final IBinder binder = new LocalBinder();
     private final Handler main = new Handler(Looper.getMainLooper());
     private BeatBuzz buzz;
@@ -381,6 +389,94 @@ public final class PlaybackService extends Service {
         queueChanged();
     }
 
+    // ---- sleep timer ----------------------------------------------------------------
+
+    private int sleepMode = SLEEP_OFF;
+    /** When the music stops, on the clock that also runs while the device sleeps. */
+    private long sleepAt;
+    /** When the fade began (0: not fading). */
+    private long sleepFadeStart;
+
+    private final Runnable sleepFire = new Runnable() {
+        @Override
+        public void run() {
+            if (sleepMode != SLEEP_TIMED) return;
+            if (!playing) {
+                // Nothing to stop. A song that is still loading is stopped too.
+                final boolean loading = wantPlay;
+                clearSleep();
+                if (loading) pause();
+                else notifyChanged();
+                return;
+            }
+            final long now = SystemClock.elapsedRealtime();
+            if (sleepFadeStart == 0) sleepFadeStart = now;
+            final float left = 1f - (now - sleepFadeStart) / (float) SLEEP_FADE_MS;
+            if (left <= 0f) {
+                clearSleep();
+                pause();
+                return;
+            }
+            setPlayerVolume(left * left);   // squared: it sounds like an even fade
+            main.postDelayed(this, SLEEP_FADE_STEP_MS);
+        }
+    };
+
+    /** Pauses the music after this many minutes, with a short fade. Replaces a timer that is running. */
+    void setSleepTimer(int minutes) {
+        clearSleep();
+        if (minutes <= 0) {
+            notifyChanged();
+            return;
+        }
+        final long ms = minutes * 60_000L;
+        sleepMode = SLEEP_TIMED;
+        sleepAt = SystemClock.elapsedRealtime() + ms;
+        main.postDelayed(sleepFire, Math.max(0, ms - SLEEP_FADE_MS));
+        notifyChanged();
+    }
+
+    /** Pauses the music when the song that is playing ends. */
+    void sleepAtEndOfSong() {
+        clearSleep();
+        sleepMode = SLEEP_END_OF_SONG;
+        notifyChanged();
+    }
+
+    void cancelSleepTimer() {
+        setSleepTimer(0);
+    }
+
+    int sleepMode() {
+        return sleepMode;
+    }
+
+    /** How long until the timed sleep timer pauses the music; 0 when it is not running. */
+    long sleepRemainingMs() {
+        if (sleepMode != SLEEP_TIMED) return 0;
+        return Math.max(0, sleepAt - SystemClock.elapsedRealtime());
+    }
+
+    /** Forgets the timer and brings the volume back if a fade had begun. */
+    private void clearSleep() {
+        main.removeCallbacks(sleepFire);
+        sleepMode = SLEEP_OFF;
+        sleepAt = 0;
+        if (sleepFadeStart != 0) {
+            sleepFadeStart = 0;
+            setPlayerVolume(1f);
+        }
+    }
+
+    private void setPlayerVolume(float v) {
+        if (player == null) return;
+        try {
+            player.setVolume(v, v);
+        } catch (IllegalStateException ignored) {
+            // the player is gone; the next one starts at full volume
+        }
+    }
+
     // ---- starting a track -----------------------------------------------------------
 
     /**
@@ -512,6 +608,9 @@ public final class PlaybackService extends Service {
         }
         // Granted, or refused outright. Some car stereos refuse every request, even when nothing else
         // is playing. The user pressed play, so the song plays; Android still tells us if we lose the sound.
+        if (sleepMode == SLEEP_TIMED && sleepFadeStart == 0 && sleepRemainingMs() == 0) {
+            clearSleep();   // its time passed while the music was paused: the user wants music again
+        }
         try {
             player.start();
         } catch (IllegalStateException e) {
@@ -533,6 +632,20 @@ public final class PlaybackService extends Service {
     private void onCompleted(int gen) {
         if (gen != generation) return;
         playing = false;
+        if (sleepMode == SLEEP_END_OF_SONG) {
+            // The sleep timer: the next song is made ready, but it does not play.
+            clearSleep();
+            if (queue.repeat() != PlayQueue.REPEAT_ONE && queue.advance(false) == null) {
+                endOfQueue();
+                return;
+            }
+            main.removeCallbacks(saveTick);
+            unregisterNoisy();
+            abandonFocus();
+            queueProgressChanged();
+            startCurrent(false, 0);
+            return;
+        }
         if (queue.repeat() == PlayQueue.REPEAT_ONE && player != null) {
             try {
                 player.seekTo(0);
@@ -713,6 +826,7 @@ public final class PlaybackService extends Service {
 
     private void stopAndRelease() {
         saveQueueNow();
+        clearSleep();
         wantPlay = false;
         playing = false;
         pausedByFocus = false;

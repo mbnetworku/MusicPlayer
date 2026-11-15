@@ -700,12 +700,15 @@ public class LibraryActivity extends BoundActivity
     // ---- overflow menu and scan ------------------------------------------------------------------
 
     private void showMenu(View anchor) {
-        GlassDialog.sheet(this)
+        final GlassDialog sheet = GlassDialog.sheet(this)
                 .item(R.drawable.ic_settings, R.string.menu_settings,
                         () -> startActivity(new Intent(this, SettingsActivity.class)))
                 .item(R.drawable.ic_sort, R.string.menu_sort, this::showSortMenu)
-                .item(R.drawable.ic_refresh, R.string.menu_scan, this::startScan)
-                .show();
+                .item(R.drawable.ic_refresh, R.string.menu_scan, this::startScan);
+        if (service != null && service.currentTrack() != null) {
+            sheet.item(R.drawable.ic_timer, sleepLabel(), this::showSleepMenu);
+        }
+        sheet.show();
     }
 
     private void startScan() {
