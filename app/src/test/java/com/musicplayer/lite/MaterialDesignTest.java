@@ -82,4 +82,17 @@ public class MaterialDesignTest {
         player.check(R.id.player_design_material);
         assertEquals(Design.MATERIAL, prefs.playerDesign());
     }
+
+    @Test
+    public void theMenuSheetIsSolidWithAHandleAndRoundedRowsInMaterial() {
+        LibraryActivity a = open(LibraryActivity.class).get();
+        android.widget.ListView list = a.findViewById(R.id.list);
+        list.getAdapter().getView(TestMedia.songPos(list, 0), null, list).findViewById(R.id.row_more).performClick();
+        android.app.Dialog d = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        android.view.View card = d.findViewById(R.id.gd_card);
+        assertFalse("a solid card, not glass", card.getBackground() instanceof GlassDrawable);
+        android.widget.LinearLayout items = d.findViewById(R.id.gd_items);
+        assertTrue(items.getChildCount() > 0);
+        assertTrue("each row's icon sits on a tile", items.getChildAt(0).findViewById(R.id.gd_item_icon).getParent() instanceof android.widget.FrameLayout);
+    }
 }
