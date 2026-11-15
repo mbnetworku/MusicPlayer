@@ -5,7 +5,7 @@
 # Music Player
 
 **A small, fast music player for Android phones and car stereos.**<br>
-iPhone Music look &nbsp;·&nbsp; Liquid Glass &nbsp;·&nbsp; every folder &nbsp;·&nbsp; swipe to change songs &nbsp;·&nbsp; vibrates with the bass &nbsp;·&nbsp; updates itself
+Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a sleep timer &nbsp;·&nbsp; an equalizer &nbsp;·&nbsp; vibrates with the bass &nbsp;·&nbsp; no ads, no account
 
 <br>
 
