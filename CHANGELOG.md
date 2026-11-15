@@ -4,6 +4,10 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [2.0.1] - 2026-11-15
+
+- Changed: the menu of the three dots (⋯) has a new look in the Material design. It is a solid card with a small handle at the top. Each option has its icon on a rounded tile, in the accent colour. Delete stays red and Cancel is a large rounded button. Classic and New keep their glass menu.
+
 ## [2.0.0] - 2026-11-15
 
 - Changed: the app has a new default look, Material. Its accent colour is taken from the phone's own colours on Android 12 and newer, so it matches the wallpaper. On Android 8 to 11 it is a fixed blue. It also has large rounded cards, tiles and covers. Settings, under Design, has Material, Classic and New. Material is the default for the app and for the playing screen.
