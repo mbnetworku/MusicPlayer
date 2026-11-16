@@ -232,6 +232,18 @@
                     android:id="@+id/theme_system_now"
                     style="@style/SettingSub"
                     android:paddingBottom="10dp" />
+                <!-- Material only: the New design is always glass, so it has no switch for it. -->
+                <View
+                    android:id="@+id/row_glass_divider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
+                    android:background="@color/divider"
+                    android:visibility="gone" />
+                <include
+                    android:id="@+id/row_glass"
+                    layout="@layout/row_setting"
+                    android:visibility="gone" />
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"

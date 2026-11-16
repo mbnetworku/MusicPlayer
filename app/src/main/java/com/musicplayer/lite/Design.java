@@ -40,6 +40,11 @@ final class Design {
         else if (isMaterial(c)) c.getTheme().applyStyle(R.style.MaterialDesign, true);
     }
 
+    /** True when the app uses the Classic design (the plain look the app had before 2.0.0). */
+    static boolean isClassic(Context c) {
+        return Prefs.get(c).design() == CLASSIC;
+    }
+
     /** True when the app uses the Material design (the default). */
     static boolean isMaterial(Context c) {
         return Prefs.get(c).design() == MATERIAL;

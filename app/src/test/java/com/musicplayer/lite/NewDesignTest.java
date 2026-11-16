@@ -2,6 +2,7 @@ package com.musicplayer.lite;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -295,7 +296,8 @@ public class NewDesignTest {
         assertNotNull(classic.findViewById(R.id.row_glass));
         prefs.setDesign(Design.NEW);
         SettingsActivity a = open(SettingsActivity.class).get();
-        assertNull("the New design is always glass, so there is no switch for it", a.findViewById(R.id.row_glass));
+        assertNotEquals("the New design is always glass, so its switch is hidden", android.view.View.VISIBLE,
+                a.findViewById(R.id.row_glass).getVisibility());
         for (int id : new int[]{R.id.design_group, R.id.player_design_group, R.id.theme_group, R.id.clarity_group,
                 R.id.row_ambient, R.id.bg_group, R.id.bar_style_group, R.id.row_vibrate, R.id.row_vibrate_playing,
                 R.id.row_cover_tap, R.id.row_show_all, R.id.row_scan, R.id.row_version, R.id.row_auto,

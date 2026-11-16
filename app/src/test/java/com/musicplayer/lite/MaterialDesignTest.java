@@ -123,4 +123,58 @@ public class MaterialDesignTest {
             }
         }
     }
+
+    // ---- the Material Settings ------------------------------------------------------------------------------
+
+    private static void collectTiles(android.view.View v, java.util.List<android.widget.ImageView> out) {
+        if (v instanceof android.widget.ImageView
+                && (v.getId() == R.id.set_icon || v.getBackgroundTintList() != null)
+                && v.getVisibility() == android.view.View.VISIBLE) {
+            out.add((android.widget.ImageView) v);
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collectTiles(g.getChildAt(i), out);
+        }
+    }
+
+    @Test
+    public void materialSettingsAreGroupedWithAnIconInFrontOfEachOption() {
+        SettingsActivity a = open(SettingsActivity.class).get();
+        java.util.List<android.widget.ImageView> tiles = new java.util.ArrayList<>();
+        collectTiles(a.findViewById(android.R.id.content), tiles);
+        assertTrue("every group has icons", tiles.size() >= 8);
+    }
+
+    @Test
+    public void everyIconTileHasTheAccentColourAndNoneIsPurpleOrPink() {
+        SettingsActivity a = open(SettingsActivity.class).get();
+        final int accent = Design.accent(a);
+        java.util.List<android.widget.ImageView> tiles = new java.util.ArrayList<>();
+        collectTiles(a.findViewById(android.R.id.content), tiles);
+        assertFalse(tiles.isEmpty());
+        for (android.widget.ImageView tile : tiles) {
+            assertEquals("a tile is not a colour of its own", accent, tile.getBackgroundTintList().getDefaultColor());
+        }
+    }
+
+    @Test
+    public void materialKeepsTheGlassSwitchAndTheOtherChoices() {
+        SettingsActivity a = open(SettingsActivity.class).get();
+        assertEquals(android.view.View.VISIBLE, a.findViewById(R.id.row_glass).getVisibility());
+        for (int id : new int[]{R.id.design_group, R.id.player_design_group, R.id.theme_group, R.id.clarity_group,
+                R.id.row_ambient, R.id.bg_group, R.id.bar_style_group, R.id.row_vibrate, R.id.row_vibrate_playing,
+                R.id.row_cover_tap, R.id.row_show_all, R.id.row_scan, R.id.row_version, R.id.row_auto}) {
+            assertTrue("missing " + a.getResources().getResourceEntryName(id), a.findViewById(id) != null);
+        }
+    }
+
+    @Test
+    public void classicKeepsItsOwnSettingsLayout() {
+        prefs.setDesign(Design.CLASSIC);
+        SettingsActivity a = open(SettingsActivity.class).get();
+        assertEquals(android.view.View.VISIBLE, a.findViewById(R.id.row_glass).getVisibility());
+        assertTrue("Classic has the plain layout, without the grouped one's extra divider",
+                a.findViewById(R.id.row_glass_divider) == null);
+    }
 }

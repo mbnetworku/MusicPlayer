@@ -39,7 +39,9 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(Design.isNew(this) ? R.layout.activity_settings_new : R.layout.activity_settings);
+        // Material and New share the grouped Settings: rounded groups with an icon in front of each option.
+        // Classic keeps the plain list.
+        setContentView(Design.isClassic(this) ? R.layout.activity_settings : R.layout.activity_settings_new);
         prepareWindow();
         prefs = Prefs.get(this);
         library = Library.get(this);
@@ -67,6 +69,25 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         diagView.setText(getString(R.string.set_diag) + "\n" + diag);
         diagView.setVisibility(diag.isEmpty() ? View.GONE : View.VISIBLE);
         findViewById(R.id.about_source).setOnClickListener(v -> openUrl(repoUrl()));
+        if (Design.isMaterial(this)) tintTiles(findViewById(android.R.id.content), Design.accent(this));
+    }
+
+    /**
+     * Material: every icon tile has the accent colour of the phone, instead of a different colour each.
+     * The glyph is dark on a light accent and white on a dark one, so it can always be seen.
+     */
+    private static void tintTiles(View v, int accent) {
+        final boolean lightTile = android.graphics.Color.luminance(accent) > 0.5f;
+        final int glyph = lightTile ? 0xFF1C1B1F : 0xFFFFFFFF;
+        if (v instanceof ImageView && (v.getId() == R.id.set_icon || v.getBackgroundTintList() != null)) {
+            final ImageView tile = (ImageView) v;
+            tile.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
+            tile.setImageTintList(android.content.res.ColorStateList.valueOf(glyph));
+        }
+        if (v instanceof android.view.ViewGroup) {
+            final android.view.ViewGroup group = (android.view.ViewGroup) v;
+            for (int i = 0; i < group.getChildCount(); i++) tintTiles(group.getChildAt(i), accent);
+        }
     }
 
     @Override
@@ -183,7 +204,14 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         ((TextView) findViewById(R.id.theme_system_now)).setText(getString(R.string.theme_system_now,
                 getString(deviceDark ? R.string.mode_dark : R.string.mode_light)));
 
-        if (findViewById(R.id.row_glass) != null) {   // the New design's Settings has no switch: it is always glass
+        final View glassRow = findViewById(R.id.row_glass);
+        final View glassDivider = findViewById(R.id.row_glass_divider);
+        if (glassRow != null && glassDivider != null && Design.isMaterial(this)) {
+            // The grouped Settings hides the glass row for New (always glass); Material has the switch.
+            glassDivider.setVisibility(View.VISIBLE);
+            glassRow.setVisibility(View.VISIBLE);
+        }
+        if (glassRow != null && glassRow.getVisibility() == View.VISIBLE) {
             Switch glass = setupRow(R.id.row_glass, R.string.set_glass, R.string.set_glass_sub, true);
             glass.setChecked(prefs.glass());
             glass.setOnCheckedChangeListener((b, on) -> {
