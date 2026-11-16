@@ -4,6 +4,11 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [2.1.0] - 2026-11-16
+
+- Changed: Settings has a new look in the Material design. The choices are in rounded groups, with an icon in front of each option. The icons use the accent colour of your phone, so none is purple or pink.
+- Kept: every choice is still there, including the Glass switch. Classic keeps its plain list and New keeps its own look.
+
 ## [2.0.2] - 2026-11-16
 
 - Fixed: the screen blinked every time you changed a choice in Settings, such as Light or Dark, the design, the glass or the ambient background. Settings now fades to the new look and stays at the same place in the list.
