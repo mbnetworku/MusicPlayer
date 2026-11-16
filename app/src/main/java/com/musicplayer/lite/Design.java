@@ -64,6 +64,6 @@ final class Design {
     /** Changes whenever either choice changes, so an open screen notices and rebuilds. */
     static int signature(Context c) {
         Prefs p = Prefs.get(c);
-        return p.design() * 2 + p.playerDesign();
+        return p.design() * 3 + p.playerDesign();
     }
 }

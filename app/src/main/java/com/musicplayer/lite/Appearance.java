@@ -62,7 +62,7 @@ final class Appearance {
     static int signature(Context c) {
         Prefs p = Prefs.get(c);
         final int look = ((p.themeMode() * 8 + p.glassBackground()) * 2 + (p.glass() ? 1 : 0)) * 4 + p.glassClarity();
-        return look * 4 + Design.signature(c);
+        return look * 9 + Design.signature(c);
     }
 
     /** Dark icons on light backgrounds and light icons on dark ones; clear bars for glass. */

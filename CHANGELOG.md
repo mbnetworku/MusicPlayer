@@ -4,6 +4,11 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [2.0.2] - 2026-11-16
+
+- Fixed: the screen blinked every time you changed a choice in Settings, such as Light or Dark, the design, the glass or the ambient background. Settings now fades to the new look and stays at the same place in the list.
+- Fixed: a screen that waited in the background could miss a look change after the third design was added. Each combination of looks now has its own mark, so the screen always rebuilds when it must.
+
 ## [2.0.1] - 2026-11-15
 
 - Changed: the menu of the three dots (⋯) has a new look in the Material design. It is a solid card with a small handle at the top. Each option has its icon on a rounded tile, in the accent colour. Delete stays red and Cancel is a large rounded button. Classic and New keep their glass menu.

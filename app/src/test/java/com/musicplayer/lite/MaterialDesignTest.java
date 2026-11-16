@@ -95,4 +95,32 @@ public class MaterialDesignTest {
         assertTrue(items.getChildCount() > 0);
         assertTrue("each row's icon sits on a tile", items.getChildAt(0).findViewById(R.id.gd_item_icon).getParent() instanceof android.widget.FrameLayout);
     }
+
+    @Test
+    public void changingTheLookInSettingsShowsANewScreenInsteadOfBlinkingAndKeepsTheScrollPlace() {
+        SettingsActivity a = open(SettingsActivity.class).get();
+        android.view.View scroll = a.findViewById(R.id.settings_scroll);
+        ((RadioGroup) a.findViewById(R.id.theme_group)).check(R.id.theme_dark);
+        android.content.Intent next = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        assertTrue("a new Settings screen is shown", next != null
+                && SettingsActivity.class.getName().equals(next.getComponent().getClassName()));
+        assertTrue("and the old one goes away", a.isFinishing());
+        assertTrue("it remembers where the list was", next.hasExtra("scroll"));
+        assertEquals(scroll.getScrollY(), next.getIntExtra("scroll", -1));
+    }
+
+    @Test
+    public void everyCombinationOfDesignsHasItsOwnSignature() {
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (int mode = 0; mode < 3; mode++) {
+            for (int d = 0; d < 3; d++) {
+                for (int p = 0; p < 3; p++) {
+                    prefs.setThemeMode(mode);
+                    prefs.setDesign(d);
+                    prefs.setPlayerDesign(p);
+                    assertTrue("each look has its own number", seen.add(Appearance.signature(app)));
+                }
+            }
+        }
+    }
 }

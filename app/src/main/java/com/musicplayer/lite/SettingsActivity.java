@@ -27,6 +27,8 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
     private boolean scanning;
 
     private static final int REQ_PICK = 9100;
+    /** Where Settings was scrolled to when it was shown again with a new look. */
+    private static final String EXTRA_SCROLL = "scroll";
     private static final int REQ_WALLPAPER = 9101;
 
     private TextView action;
@@ -43,6 +45,11 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         library = Library.get(this);
         updater = Updater.get(this);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        final int scrollTo = getIntent().getIntExtra(EXTRA_SCROLL, 0);
+        if (scrollTo > 0) {
+            final View scroll = findViewById(R.id.settings_scroll);
+            scroll.post(() -> scroll.scrollTo(0, scrollTo));
+        }
         bindDesign();
         bindAppearance();
         bindBackground();
@@ -67,6 +74,24 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         super.onStart();
         updater.addListener(this);
         render();
+    }
+
+    /**
+     * Shows Settings again with the look that was just chosen. A plain recreate() makes the whole screen
+     * blink. Here the new screen fades in over the old one and opens at the same place in the list.
+     */
+    private void restyle() {
+        final View scroll = findViewById(R.id.settings_scroll);
+        final Intent again = new Intent(this, SettingsActivity.class)
+                .putExtra(EXTRA_SCROLL, scroll == null ? 0 : scroll.getScrollY());
+        startActivity(again);
+        finish();
+        if (Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, android.R.anim.fade_in, android.R.anim.fade_out);
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, android.R.anim.fade_in, android.R.anim.fade_out);
+        } else {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        }
     }
 
     /** Says whether the permission is on (it is changed on Android's own page, so this is read again on return). */
@@ -109,7 +134,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             if (chosen == prefs.design()) return;
             g.setOnCheckedChangeListener(null);   // the screen is rebuilt; keep the new choice as shown
             prefs.setDesign(chosen);
-            recreate();
+            restyle();
         });
         final RadioGroup player = findViewById(R.id.player_design_group);
         player.check(designButton(prefs.playerDesign(), true));
@@ -118,7 +143,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             if (chosen == prefs.playerDesign()) return;
             g.setOnCheckedChangeListener(null);
             prefs.setPlayerDesign(chosen);
-            recreate();
+            restyle();
         });
     }
 
@@ -148,7 +173,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                     : id == R.id.theme_dark ? Appearance.DARK : Appearance.FOLLOW_DEVICE;
             if (chosen != prefs.themeMode()) {
                 prefs.setThemeMode(chosen);
-                recreate();
+                restyle();
             }
         });
 
@@ -163,7 +188,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             glass.setChecked(prefs.glass());
             glass.setOnCheckedChangeListener((b, on) -> {
                 prefs.setGlass(on);
-                recreate();
+                restyle();
             });
             if (Design.isNew(this)) {
                 glass.setOnCheckedChangeListener(null);
@@ -201,7 +226,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                 if (ids[i] == id && i != prefs.glassClarity()) {
                     group.setOnCheckedChangeListener(null);
                     prefs.setGlassClarity(i);
-                    recreate();   // every panel is drawn again with the new transparency
+                    restyle();   // every panel is drawn again with the new transparency
                 }
             }
         });
@@ -278,7 +303,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         group.setOnCheckedChangeListener(null);
         group.check(idForBackground(background));
         prefs.setGlassBackground(background);
-        recreate();
+        restyle();
     }
 
     private void pickPicture() {
