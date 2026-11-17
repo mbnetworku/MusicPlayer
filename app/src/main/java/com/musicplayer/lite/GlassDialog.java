@@ -124,11 +124,9 @@ final class GlassDialog {
 
     /** Builds the content without showing it, so it can also be drawn on its own. */
     View build() {
-        final boolean material = sheet && Design.isMaterial(context);
-        root = LayoutInflater.from(context).inflate(
-                material ? R.layout.dialog_sheet_material : sheet ? R.layout.dialog_sheet : R.layout.dialog_glass, null);
+        root = LayoutInflater.from(context).inflate(sheet ? R.layout.dialog_sheet_material : R.layout.dialog_glass, null);
         View card = root.findViewById(R.id.gd_card);
-        if (material) {
+        if (sheet) {
             card.setBackgroundResource(R.drawable.m_sheet_bg);
         } else {
             card.setBackground(GlassDrawable.dialog(context));
@@ -140,12 +138,7 @@ final class GlassDialog {
         setText(titleView, title);
         TextView negativeView = root.findViewById(R.id.gd_negative);
         if (sheet) {
-            fillSheet(material);
-            if (!material) {
-                negativeView.setBackground(GlassDrawable.dialog(context));
-                negativeView.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-                negativeView.setClipToOutline(true);
-            }
+            fillSheet();
             negativeView.setText(negativeLabel != null ? negativeLabel : context.getString(R.string.dialog_cancel));
             negativeView.setOnClickListener(v -> finish(negative));
         } else {
@@ -195,20 +188,20 @@ final class GlassDialog {
         return root;
     }
 
-    private void fillSheet(boolean material) {
+    private void fillSheet() {
         LinearLayout list = root.findViewById(R.id.gd_items);
         LayoutInflater inflater = LayoutInflater.from(context);
         for (Item item : items) {
-            View row = inflater.inflate(material ? R.layout.row_sheet_item_material : R.layout.row_sheet_item, list, false);
+            View row = inflater.inflate(R.layout.row_sheet_item_material, list, false);
             ImageView icon = row.findViewById(R.id.gd_item_icon);
             TextView label = row.findViewById(R.id.gd_item_label);
             label.setText(item.label);
-            // Material: the icon is the accent colour, and a delete is red.
-            final int color = context.getColor(item.destructive ? R.color.accent_text : R.color.text_primary);
+            // The icon is the accent colour, and a delete is red.
+            final int color = context.getColor(item.destructive ? R.color.danger : R.color.text_primary);
             label.setTextColor(color);
             if (item.icon != 0) {
                 icon.setImageResource(item.icon);
-                icon.setColorFilter(material && !item.destructive ? Design.accent(context) : color);
+                icon.setColorFilter(item.destructive ? color : Design.accent(context));
             }
             final Runnable action = item.action;
             row.setOnClickListener(v -> finish(action));

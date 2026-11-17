@@ -154,28 +154,6 @@ final class Prefs {
         sp.edit().putInt("glass_clarity", level).apply();
     }
 
-    /** {@link Design#MATERIAL} (the default), {@link Design#CLASSIC} or {@link Design#NEW}: the look of the lists, bars and settings. */
-    int design() {
-        return normalizeDesign(sp.getInt("design", Design.MATERIAL));
-    }
-
-    private static int normalizeDesign(int d) {
-        return d == Design.NEW || d == Design.CLASSIC ? d : Design.MATERIAL;
-    }
-
-    void setDesign(int design) {
-        sp.edit().putInt("design", design).apply();
-    }
-
-    /** The look of the Now Playing screen, chosen on its own: {@link Design#MATERIAL} (the default), {@link Design#CLASSIC} or {@link Design#NEW}. */
-    int playerDesign() {
-        return normalizeDesign(sp.getInt("player_design", Design.MATERIAL));
-    }
-
-    void setPlayerDesign(int design) {
-        sp.edit().putInt("player_design", design).apply();
-    }
-
     /** What the glass look shows behind its panels: one of the Appearance.BG_* values. */
     int glassBackground() {
         return sp.getInt("glass_bg", Appearance.BG_PLAIN);

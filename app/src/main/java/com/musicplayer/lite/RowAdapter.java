@@ -141,7 +141,6 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
     private final int primary;
     private final ColorStateList accentTint;
     private final ColorStateList primaryTint;
-    private final boolean newDesign;
     private final int artBackground;
     private final int tileBackground;
     private final boolean glass;
@@ -167,7 +166,6 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         this.primary = context.getColor(R.color.text_primary);
         this.accentTint = ColorStateList.valueOf(accent);
         this.primaryTint = ColorStateList.valueOf(primary);
-        this.newDesign = Design.isNew(context);
         this.artBackground = Design.drawableRes(context, R.attr.appArt, R.drawable.bg_art);
         this.tileBackground = Design.drawableRes(context, R.attr.appTile, R.drawable.bg_tile);
         this.glass = Appearance.glass(context);
@@ -309,10 +307,8 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
             h.art.setTag(R.id.tag_art, null);
             h.art.setBackgroundResource(tileBackground);
             h.art.setScaleType(ImageView.ScaleType.CENTER);
-            // New design: folder, album and artist icons are one plain colour (white on black, black on
-            // white), and the folder has two layers.
-            h.art.setImageTintList(newDesign ? primaryTint : accentTint);
-            h.art.setImageResource(newDesign && r.icon == R.drawable.ic_folder ? R.drawable.ic_folder_duo : r.icon);
+            h.art.setImageTintList(accentTint);
+            h.art.setImageResource(r.icon);
         }
         return v;
     }

@@ -39,9 +39,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        // Material and New share the grouped Settings: rounded groups with an icon in front of each option.
-        // Classic keeps the plain list.
-        setContentView(Design.isClassic(this) ? R.layout.activity_settings : R.layout.activity_settings_new);
+        setContentView(R.layout.activity_settings);
         prepareWindow();
         prefs = Prefs.get(this);
         library = Library.get(this);
@@ -52,7 +50,6 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             final View scroll = findViewById(R.id.settings_scroll);
             scroll.post(() -> scroll.scrollTo(0, scrollTo));
         }
-        bindDesign();
         bindAppearance();
         bindBackground();
         bindClarity();
@@ -69,7 +66,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         diagView.setText(getString(R.string.set_diag) + "\n" + diag);
         diagView.setVisibility(diag.isEmpty() ? View.GONE : View.VISIBLE);
         findViewById(R.id.about_source).setOnClickListener(v -> openUrl(repoUrl()));
-        if (Design.isMaterial(this)) tintTiles(findViewById(android.R.id.content), Design.accent(this));
+        tintTiles(findViewById(android.R.id.content), Design.accent(this));
     }
 
     /**
@@ -144,44 +141,6 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         render();
     }
 
-    // ---- design ---------------------------------------------------------------------------------------
-
-    /** Material, Classic or New for the whole app, and the same three for the playing screen on its own. */
-    private void bindDesign() {
-        final RadioGroup app = findViewById(R.id.design_group);
-        app.check(designButton(prefs.design(), false));
-        app.setOnCheckedChangeListener((g, id) -> {
-            final int chosen = designOf(id, false);
-            if (chosen == prefs.design()) return;
-            g.setOnCheckedChangeListener(null);   // the screen is rebuilt; keep the new choice as shown
-            prefs.setDesign(chosen);
-            restyle();
-        });
-        final RadioGroup player = findViewById(R.id.player_design_group);
-        player.check(designButton(prefs.playerDesign(), true));
-        player.setOnCheckedChangeListener((g, id) -> {
-            final int chosen = designOf(id, true);
-            if (chosen == prefs.playerDesign()) return;
-            g.setOnCheckedChangeListener(null);
-            prefs.setPlayerDesign(chosen);
-            restyle();
-        });
-    }
-
-    /** The button of a design in the app choice, or in the playing-screen choice. */
-    private static int designButton(int design, boolean player) {
-        if (design == Design.NEW) return player ? R.id.player_design_new : R.id.design_new;
-        if (design == Design.CLASSIC) return player ? R.id.player_design_classic : R.id.design_classic;
-        return player ? R.id.player_design_material : R.id.design_material;
-    }
-
-    /** The design a button of the app choice, or of the playing-screen choice, stands for. */
-    private static int designOf(int id, boolean player) {
-        if (id == (player ? R.id.player_design_new : R.id.design_new)) return Design.NEW;
-        if (id == (player ? R.id.player_design_classic : R.id.design_classic)) return Design.CLASSIC;
-        return Design.MATERIAL;
-    }
-
     // ---- appearance --------------------------------------------------------------------------------
 
     private void bindAppearance() {
@@ -204,26 +163,12 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         ((TextView) findViewById(R.id.theme_system_now)).setText(getString(R.string.theme_system_now,
                 getString(deviceDark ? R.string.mode_dark : R.string.mode_light)));
 
-        final View glassRow = findViewById(R.id.row_glass);
-        final View glassDivider = findViewById(R.id.row_glass_divider);
-        if (glassRow != null && glassDivider != null && Design.isMaterial(this)) {
-            // The grouped Settings hides the glass row for New (always glass); Material has the switch.
-            glassDivider.setVisibility(View.VISIBLE);
-            glassRow.setVisibility(View.VISIBLE);
-        }
-        if (glassRow != null && glassRow.getVisibility() == View.VISIBLE) {
-            Switch glass = setupRow(R.id.row_glass, R.string.set_glass, R.string.set_glass_sub, true);
-            glass.setChecked(prefs.glass());
-            glass.setOnCheckedChangeListener((b, on) -> {
-                prefs.setGlass(on);
-                restyle();
-            });
-            if (Design.isNew(this)) {
-                glass.setOnCheckedChangeListener(null);
-                glass.setChecked(true);
-                glass.setEnabled(false);
-            }
-        }
+        Switch glass = setupRow(R.id.row_glass, R.string.set_glass, R.string.set_glass_sub, true);
+        glass.setChecked(prefs.glass());
+        glass.setOnCheckedChangeListener((b, on) -> {
+            prefs.setGlass(on);
+            restyle();
+        });
 
         Switch vibrate = setupRow(R.id.row_vibrate, R.string.set_vibrate, R.string.set_vibrate_sub, true);
         vibrate.setChecked(prefs.vibrate());

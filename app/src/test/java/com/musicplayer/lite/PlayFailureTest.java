@@ -340,8 +340,7 @@ public class PlayFailureTest {
     }
 
     @Test
-    public void theNewSettingsHasTheRowToo() {
-        prefs.setDesign(Design.NEW);
+    public void settingsHasTheAllFilesRow() {
         SettingsActivity a = Robolectric.buildActivity(SettingsActivity.class).create().start().resume().get();
         assertNotNull(a.findViewById(R.id.row_all_files));
     }

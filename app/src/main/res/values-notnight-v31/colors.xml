@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Material design on Android 12 and newer: the accent from the phone's own colours (light theme, darker tone). -->
+<!-- Android 12 and newer, light: the accent is the phone's own colour (a darker tone), and text on it is white. -->
 <resources>
-    <color name="m_accent">@android:color/system_accent1_600</color>
+    <color name="accent">@android:color/system_accent1_600</color>
+    <color name="accent_text">@android:color/system_accent1_600</color>
 </resources>

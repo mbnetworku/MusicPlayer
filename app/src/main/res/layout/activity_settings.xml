@@ -46,173 +46,133 @@
 
             <TextView
                 style="@style/SectionLabel"
-                android:text="@string/set_design" />
-
-            <LinearLayout
-                style="@style/SettingsCard"
-                android:tag="glass:card">
-
-                <TextView
-                    style="@style/SettingTitle"
-                    android:paddingTop="10dp"
-                    android:text="@string/set_design_app" />
-
-                <RadioGroup
-                    android:id="@+id/design_group"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_segment_track"
-                    android:orientation="horizontal">
-
-                    <RadioButton
-
-                        android:id="@+id/design_material"
-
-                        style="@style/SegmentRadio"
-
-                        android:text="@string/design_material" />
-
-
-                    <RadioButton
-                        android:id="@+id/design_classic"
-                        style="@style/SegmentRadio"
-                        android:text="@string/design_classic" />
-
-                    <RadioButton
-                        android:id="@+id/design_new"
-                        style="@style/SegmentRadio"
-                        android:text="@string/design_new" />
-                </RadioGroup>
-
-                <TextView
-                    style="@style/SettingTitle"
-                    android:paddingTop="14dp"
-                    android:text="@string/set_design_player" />
-
-                <RadioGroup
-                    android:id="@+id/player_design_group"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_segment_track"
-                    android:orientation="horizontal">
-
-                    <RadioButton
-
-                        android:id="@+id/player_design_material"
-
-                        style="@style/SegmentRadio"
-
-                        android:text="@string/design_material" />
-
-
-                    <RadioButton
-                        android:id="@+id/player_design_classic"
-                        style="@style/SegmentRadio"
-                        android:text="@string/design_classic" />
-
-                    <RadioButton
-                        android:id="@+id/player_design_new"
-                        style="@style/SegmentRadio"
-                        android:text="@string/design_new" />
-                </RadioGroup>
-
-                <TextView
-                    style="@style/SettingSub"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="10dp"
-                    android:text="@string/set_design_sub" />
-            </LinearLayout>
-
-            <TextView
-                style="@style/SectionLabel"
+                android:layout_marginTop="6dp"
                 android:text="@string/set_appearance" />
 
             <LinearLayout
                 style="@style/SettingsCard"
                 android:tag="glass:card">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="46dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/n_bg_set_icon"
+                        android:backgroundTint="#5856D6"
+                        android:importantForAccessibility="no"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_settings"
+                        android:tint="#FFFFFF" />
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/set_theme" />
+                </LinearLayout>
                 <RadioGroup
                     android:id="@+id/theme_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_segment_track"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/n_bg_segment_track"
                     android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/theme_system"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/theme_system" />
 
                     <RadioButton
                         android:id="@+id/theme_light"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/theme_light" />
 
                     <RadioButton
                         android:id="@+id/theme_dark"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/theme_dark" />
                 </RadioGroup>
-
                 <TextView
                     android:id="@+id/theme_system_now"
                     style="@style/SettingSub"
-                    android:paddingStart="4dp"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp" />
-
+                    android:paddingBottom="10dp" />
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
                     android:background="@color/divider" />
-
                 <include
                     android:id="@+id/row_glass"
                     layout="@layout/row_setting" />
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
                     android:background="@color/divider" />
-
-                <View
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/divider" />
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="46dp"
+                    android:orientation="horizontal">
 
-                <TextView
-                    style="@style/SettingTitle"
-                    android:paddingTop="10dp"
-                    android:text="@string/set_clarity" />
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/n_bg_set_icon"
+                        android:backgroundTint="#32ADE6"
+                        android:importantForAccessibility="no"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_image"
+                        android:tint="#FFFFFF" />
 
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/set_clarity" />
+                </LinearLayout>
                 <RadioGroup
                     android:id="@+id/clarity_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@drawable/bg_segment_track"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/n_bg_segment_track"
                     android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/clarity_clear"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/clarity_clear" />
 
                     <RadioButton
                         android:id="@+id/clarity_soft"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/clarity_soft" />
 
                     <RadioButton
                         android:id="@+id/clarity_frosted"
-                        style="@style/SegmentRadio"
+                        style="@style/SegmentRadioNew"
                         android:text="@string/clarity_frosted" />
                 </RadioGroup>
-
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
+                    android:background="@color/divider" />
                 <include
                     android:id="@+id/row_ambient"
                     layout="@layout/row_setting" />
@@ -220,6 +180,7 @@
 
             <TextView
                 style="@style/SectionLabel"
+                android:layout_marginTop="6dp"
                 android:text="@string/set_background" />
 
             <LinearLayout
@@ -295,17 +256,43 @@
 
             <TextView
                 style="@style/SectionLabel"
-                android:text="@string/set_bar_style" />
+                android:layout_marginTop="6dp"
+                android:text="@string/set_bar_style_section" />
 
             <LinearLayout
                 style="@style/SettingsCard"
                 android:tag="glass:card">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="46dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/n_bg_set_icon"
+                        android:backgroundTint="#FF2D55"
+                        android:importantForAccessibility="no"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_bars"
+                        android:tint="#FFFFFF" />
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/set_bar_style" />
+                </LinearLayout>
                 <RadioGroup
                     android:id="@+id/bar_style_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:orientation="horizontal">
 
@@ -344,6 +331,7 @@
 
             <TextView
                 style="@style/SectionLabel"
+                android:layout_marginTop="6dp"
                 android:text="@string/set_playing" />
 
             <LinearLayout
@@ -353,21 +341,19 @@
                 <include
                     android:id="@+id/row_vibrate"
                     layout="@layout/row_setting" />
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
                     android:background="@color/divider" />
-
                 <include
                     android:id="@+id/row_vibrate_playing"
                     layout="@layout/row_setting" />
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
                     android:background="@color/divider" />
-
                 <include
                     android:id="@+id/row_cover_tap"
                     layout="@layout/row_setting" />
@@ -375,6 +361,7 @@
 
             <TextView
                 style="@style/SectionLabel"
+                android:layout_marginTop="6dp"
                 android:text="@string/set_library" />
 
             <LinearLayout
@@ -384,12 +371,11 @@
                 <include
                     android:id="@+id/row_show_all"
                     layout="@layout/row_setting" />
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginStart="40dp"
                     android:background="@color/divider" />
-
                 <include
                     android:id="@+id/row_scan"
                     layout="@layout/row_setting" />

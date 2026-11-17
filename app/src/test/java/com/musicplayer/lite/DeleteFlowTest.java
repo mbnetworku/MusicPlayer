@@ -75,7 +75,7 @@ public class DeleteFlowTest {
         assertEquals(5, items.getChildCount());
         TextView last = deleteRow().findViewById(R.id.gd_item_label);
         assertEquals("Delete…", last.getText().toString());
-        assertEquals("red, because it cannot be undone", app.getColor(R.color.accent_text), last.getCurrentTextColor());
+        assertEquals("red, because it cannot be undone", app.getColor(R.color.danger), last.getCurrentTextColor());
         c.pause().stop().destroy();
     }
 

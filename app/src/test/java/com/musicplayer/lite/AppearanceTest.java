@@ -37,7 +37,7 @@ public class AppearanceTest {
         assertTrue(Appearance.isNight(c));
         assertEquals(0xFF000000, c.getColor(R.color.bg));
         assertEquals(0xFFFFFFFF, c.getColor(R.color.text_primary));
-        assertEquals("red text stays bright on black", 0xFFFF453A, c.getColor(R.color.accent_text));
+        assertEquals("red stays bright on black", 0xFFFF453A, c.getColor(R.color.danger));
     }
 
     @Test
@@ -47,8 +47,7 @@ public class AppearanceTest {
         assertFalse(Appearance.isNight(c));
         assertEquals(0xFFFFFFFF, c.getColor(R.color.bg));
         assertEquals(0xFF000000, c.getColor(R.color.text_primary));
-        assertEquals("red text turns darker on white so it stays readable", 0xFFD70015, c.getColor(R.color.accent_text));
-        assertEquals("button and progress fills keep the brighter red", 0xFFE5202B, c.getColor(R.color.accent));
+        assertEquals("red turns darker on white so it stays readable", 0xFFD70015, c.getColor(R.color.danger));
     }
 
     @Test
@@ -57,7 +56,8 @@ public class AppearanceTest {
         Context light = Appearance.wrap(app);
         prefs.setThemeMode(Appearance.DARK);
         Context dark = Appearance.wrap(app);
-        int[] tokens = {R.color.text_primary, R.color.text_secondary, R.color.text_tertiary, R.color.accent_text};
+        int[] tokens = {R.color.text_primary, R.color.text_secondary, R.color.text_tertiary, R.color.accent_text,
+                R.color.danger};
         for (int token : tokens) {
             assertTrue("light " + token, contrast(light.getColor(token), light.getColor(R.color.bg)) >= 4.5);
             assertTrue("dark " + token, contrast(dark.getColor(token), dark.getColor(R.color.bg)) >= 4.5);

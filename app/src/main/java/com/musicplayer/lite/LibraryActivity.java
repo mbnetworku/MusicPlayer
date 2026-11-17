@@ -77,8 +77,6 @@ public class LibraryActivity extends BoundActivity
     private TextView updateBannerText;
     private Updater updater;
 
-    /** The New design has no Artists tab. */
-    private boolean newDesign;
     /** How long the typing must pause before the list is searched again. */
     static final int SEARCH_PAUSE_MS = 180;
     private final android.os.Handler searchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -104,8 +102,7 @@ public class LibraryActivity extends BoundActivity
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        newDesign = Design.isNew(this);
-        setContentView(newDesign ? R.layout.activity_library_new : R.layout.activity_library);
+        setContentView(R.layout.activity_library);
         prepareWindow();
         library = Library.get(this);
         prefs = Prefs.get(this);
@@ -353,7 +350,7 @@ public class LibraryActivity extends BoundActivity
         super.onBackPressed();
     }
 
-    /** A tab that this design does not show (Artists in the New design) opens Songs instead. */
+    /** A tab that the screen does not show opens Songs instead. */
     private int skipHiddenTab(int t) {
         return tabViews[t] == null ? TAB_SONGS : t;
     }
