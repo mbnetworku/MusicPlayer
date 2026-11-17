@@ -28,7 +28,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **2.1.0**, 16 November 2026 · [what's new](#whats-new) |
+| **Latest version** | **2.1.1**, 17 November 2026 · [what's new](#whats-new) |
 | **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 219 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
@@ -42,10 +42,12 @@ Good to know:
 
 * **Updates install over the old app and keep your settings.** Every version from 1.7.1 is built by GitHub and signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
-* It is a young app, checked by 421 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
+* It is a young app, checked by 423 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**2.1.1**: a song is shown **once** even when the phone's music library lists the same file twice.
 
 **2.1.0**: **Settings has a new look** in the Material design. The choices are in rounded groups, with an icon in front of each option. The icons use the accent colour of your phone. Every choice is still there. Classic keeps its plain list and New keeps its own look.
 
@@ -97,7 +99,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[2.1.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.1.0)** (latest) | 2026-11-16 | Settings has a new grouped Material look, with icons in the accent colour. |
+| **[2.1.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.1.1)** (latest) | 2026-11-17 | A file that the music library lists twice is shown once. |
+| [2.1.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.1.0) | 2026-11-16 | Settings has a new grouped Material look, with icons in the accent colour. |
 | [2.0.2](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.2) | 2026-11-16 | Settings fades to a new look instead of blinking. |
 | [2.0.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.1) | 2026-11-15 | The ⋯ menu has a new Material look. |
 | [2.0.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.0) | 2026-11-15 | A new Material look, default for the app and playing screen, with the phone's own accent colour on Android 12 and newer. Classic and New are still choices. |
@@ -296,7 +299,7 @@ The app remembers your queue and position and carries on where you left off.
 
 ## Status and limits
 
-* **Checked:** 421 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* **Checked:** 423 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).
