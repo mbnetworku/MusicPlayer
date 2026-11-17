@@ -4,6 +4,10 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [2.1.1] - 2026-11-17
+
+- Fixed: a song could be listed twice when the phone's music library held the same file under two entries. The app now shows each file once. This is a possible cause of duplicate songs after changing between dark and light mode; if you still see a song twice, please tell us where.
+
 ## [2.1.0] - 2026-11-16
 
 - Changed: Settings has a new look in the Material design. The choices are in rounded groups, with an icon in front of each option. The icons use the accent colour of your phone, so none is purple or pink.
