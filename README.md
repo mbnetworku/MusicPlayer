@@ -28,7 +28,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.2.0**, 18 November 2026 · [what's new](#whats-new) |
+| **Latest version** | **3.2.1**, 18 November 2026 · [what's new](#whats-new) |
 | **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 213 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
@@ -46,6 +46,8 @@ Good to know:
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**3.2.1**: a song that cannot be opened (an old row left by a USB drive) is played from its other row. This fixes "the file could not be opened" in Folders and Albums.
 
 **3.2.0**: the **Songs** list shows each song once, the list no longer blinks, the player shows which song is playing (for example 12 / 1444), and search finds a song by its number.
 
@@ -93,7 +95,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.2.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.2.0)** (latest) | 2026-11-18 | Songs without repeats, no blinking, song place on the player, search by number. |
+| **[3.2.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.2.1)** (latest) | 2026-11-18 | Songs that could not be opened play from their other row. |
+| [3.2.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.2.0) | 2026-11-18 | Songs without repeats, no blinking, song place on the player, search by number. |
 | [3.1.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.1.0) | 2026-11-18 | Back to the look of 1.26.0, song numbers, repeated songs shown once. |
 | [1.26.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.26.0) | 2026-11-15 | A sleep timer: the music stops after a set time or at the end of the song. |
 | [1.25.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.25.4) | 2026-11-14 | A third way to open songs, and an optional All files access step, for Android 14 car radios. |
