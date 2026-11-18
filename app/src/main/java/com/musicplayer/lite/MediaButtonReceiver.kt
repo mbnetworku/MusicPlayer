@@ -12,8 +12,8 @@ import android.view.KeyEvent
  */
 class MediaButtonReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) {
-        if (Intent.ACTION_MEDIA_BUTTON != intent.action) return
+    override fun onReceive(context: Context, intent: Intent?) {
+        if (intent == null || Intent.ACTION_MEDIA_BUTTON != intent.action) return
         val key = keyEventOf(intent)
         if (key == null || key.action != KeyEvent.ACTION_DOWN) return
         val start = Intent(context, PlaybackService::class.java)

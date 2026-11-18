@@ -52,7 +52,7 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
     private var volume: SeekBar? = null
     private var audio: AudioManager? = null
     private val volumeReceiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) {
+        override fun onReceive(c: Context?, i: Intent?) {
             syncVolume()
         }
     }

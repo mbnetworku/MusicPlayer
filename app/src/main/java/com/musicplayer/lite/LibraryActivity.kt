@@ -142,10 +142,10 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             startActivity(Intent(this, QueueActivity::class.java))
         }
         searchInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-                query = s.toString()
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                query = s?.toString() ?: ""
                 searchHandler.removeCallbacks(searchRebuild)
                 if (query.trim().isEmpty()) {
                     rebuild()   // leaving the search is instant
@@ -156,7 +156,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                 }
             }
 
-            override fun afterTextChanged(s: Editable) {}
+            override fun afterTextChanged(s: Editable?) {}
         })
 
         val kept = restartState(state)
