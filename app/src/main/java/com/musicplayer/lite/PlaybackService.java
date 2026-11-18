@@ -567,6 +567,9 @@ public final class PlaybackService extends Service {
         main.removeCallbacks(prepareTimeout);
         prepared = true;
         errorStreak = 0;
+        twinsTried.clear();
+        final Track now = queue.current();
+        if (now != null) Library.get(this).markPlayable(now.id);
         if (Integer.bitCount(triedMask) > 1 && preferredWay != wayNow) {
             preferredWay = wayNow;   // another way failed for this song and this one worked: use it first from now on
             prefs.setPlayWay(wayNow);
@@ -681,6 +684,9 @@ public final class PlaybackService extends Service {
         return getString(R.string.reason_unknown, what, extra);
     }
 
+    /** Rows of one song that were tried after the first one failed; cleared when a song starts or all fail. */
+    private final java.util.Set<Long> twinsTried = new java.util.HashSet<>();
+
     private void onError(int gen, int what, int extra) {
         if (gen != generation) return;
         main.removeCallbacks(prepareTimeout);
@@ -699,6 +705,24 @@ public final class PlaybackService extends Service {
                 return;
             }
         }
+        // Every way failed. The music library may list this song twice (old row from an earlier mount of the
+        // USB drive): try the other row of the same song before giving up.
+        if (wasLoading && failed != null && what != WHY_TIMEOUT) {
+            final Library lib = Library.get(this);
+            lib.markUnplayable(failed.id);
+            for (Track alt : lib.twinsOf(failed)) {
+                if (twinsTried.add(alt.id)) {
+                    twinsTried.add(failed.id);
+                    queue.replaceCurrent(alt);
+                    triedFor = -1;
+                    triedMask = 0;
+                    queueChanged();
+                    startCurrent(wantPlay, pendingSeek);
+                    return;
+                }
+            }
+        }
+        twinsTried.clear();
         final String reason = reasonFor(what, extra);
         final int ways = failed != null && triedFor == failed.id ? Integer.bitCount(triedMask) : 0;
         Diag.playFailed((failed == null ? "" : failed.title + ": ") + reason

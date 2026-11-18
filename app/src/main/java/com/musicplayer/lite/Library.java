@@ -55,6 +55,7 @@ final class Library {
     private static final class Snapshot {
         List<Track> tracks = Collections.emptyList();
         List<Track> songs = Collections.emptyList();
+        final Map<String, List<Track>> twins = new HashMap<>();
         Map<Long, Track> byId = Collections.emptyMap();
         Map<String, Track> byPath = Collections.emptyMap();
         List<Group> albums = Collections.emptyList();
@@ -278,6 +279,7 @@ final class Library {
         final String unknownAlbum = app.getString(R.string.unknown_album);
         final Map<String, String> pool = new HashMap<>();
         final List<Track> out = new ArrayList<>();
+        final List<Track> extras = new ArrayList<>();   // the same file listed again: kept as a spare
 
         try (Cursor c = app.getContentResolver().query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection, selection, null, null)) {
@@ -309,10 +311,10 @@ final class Library {
                     file = name == null ? "" : name;
                 }
                 // The same file can be listed twice (for example a USB drive shown under two paths).
-                if (!seen.add(sameFileKey(dir, file, c.getInt(iDuration)))) continue;
+                final boolean again = !seen.add(sameFileKey(dir, file, c.getInt(iDuration)));
                 String title = c.getString(iTitle);
                 if (title == null || title.trim().isEmpty()) title = stripExtension(file);
-                out.add(new Track(
+                (again ? extras : out).add(new Track(
                         c.getLong(iId),
                         title,
                         intern(pool, clean(c.getString(iArtist), unknownArtist)),
@@ -345,6 +347,14 @@ final class Library {
 
         s.tracks = Collections.unmodifiableList(out);
         s.songs = Collections.unmodifiableList(withoutRepeats(out));
+        final List<Track> every = new ArrayList<>(out);
+        every.addAll(extras);
+        for (Track t : every) {
+            Map<String, List<Track>> m = s.twins;
+            List<Track> l = m.get(mediaKey(t));
+            if (l == null) m.put(mediaKey(t), l = new ArrayList<>(2));
+            l.add(t);
+        }
         s.byId = byId;
         s.byPath = byPath;
         s.albums = buildAlbums(out, coll);
@@ -354,14 +364,41 @@ final class Library {
         return s;
     }
 
+    private static String mediaKey(Track t) {
+        return (t.title + "|" + t.artist + "|" + t.album).toLowerCase(Locale.ROOT) + "|" + t.durationMs / 1000;
+    }
+
+    /** Ids of rows that could not be opened. The player tries their twins instead. */
+    private final Set<Long> unplayable = new HashSet<>();
+
+    /**
+     * The other rows of the music library that are the same song: after a USB drive was mounted again the
+     * library may list a file twice, and only one of the two rows can be opened. The ones that failed
+     * before come last.
+     */
+    List<Track> twinsOf(Track t) {
+        final List<Track> l = data.twins.get(mediaKey(t));
+        final List<Track> out = new ArrayList<>();
+        if (l == null) return out;
+        for (Track x : l) if (x.id != t.id && !unplayable.contains(x.id)) out.add(x);
+        for (Track x : l) if (x.id != t.id && unplayable.contains(x.id)) out.add(x);
+        return out;
+    }
+
+    void markUnplayable(long id) {
+        unplayable.add(id);
+    }
+
+    void markPlayable(long id) {
+        unplayable.remove(id);
+    }
+
     /** Same title, artist, album and length (to the second) is one song, whatever the folder. */
     static List<Track> withoutRepeats(List<Track> sorted) {
         final Set<String> seen = new HashSet<>(sorted.size() * 2);
         final List<Track> out = new ArrayList<>(sorted.size());
         for (Track t : sorted) {
-            final String key = (t.title + "|" + t.artist + "|" + t.album).toLowerCase(Locale.ROOT)
-                    + "|" + t.durationMs / 1000;
-            if (seen.add(key)) out.add(t);
+            if (seen.add(mediaKey(t))) out.add(t);
         }
         return out;
     }

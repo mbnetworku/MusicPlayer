@@ -32,4 +32,17 @@ public class SameFileTest {
         assertEquals(1, out.get(0).id);
         assertEquals(4, out.get(1).id);
     }
+
+    @Test
+    public void aRowThatCannotBeOpenedIsSwappedForItsTwinInTheQueue() {
+        Track a = new Track(1, "S", "A", "B", 1, 1000, 0, "/old", "s.mp3");
+        Track twin = new Track(2, "S", "A", "B", 1, 1000, 0, "/new", "s.mp3");
+        Track other = new Track(3, "T", "A", "B", 1, 1000, 0, "/new", "t.mp3");
+        PlayQueue q = new PlayQueue();
+        q.set(java.util.Arrays.asList(a, other), 0, false);
+        q.replaceCurrent(twin);
+        assertEquals(2, q.current().id);
+        assertEquals(3, q.advance(true).id);
+        assertEquals(2, q.tracks().get(0).id);
+    }
 }

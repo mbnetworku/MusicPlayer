@@ -53,6 +53,16 @@ final class PlayQueue {
         }
     }
 
+    /** The playing track is swapped for another row of the same song (the first one could not be opened). */
+    void replaceCurrent(Track alt) {
+        if (pos < 0 || pos >= order.size()) return;
+        final Track old = order.get(pos);
+        order.set(pos, alt);
+        final int i = original.indexOf(old);
+        if (i >= 0) original.set(i, alt);
+        version++;
+    }
+
     /** Restores a saved queue: {@code tracks} is the order that was playing. */
     void restore(List<Track> tracks, int index, boolean shuffleOn, int repeatMode) {
         version++;

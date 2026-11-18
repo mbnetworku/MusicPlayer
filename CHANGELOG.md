@@ -4,6 +4,10 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.2.1] - 2026-11-18
+
+- Fixed: songs in Folders and Albums that said "the file could not be opened". After a USB drive is plugged in again the radio's music library can list a song twice, and only one of the two can be opened. If a song cannot be opened, the app now tries the other row of the same song before it gives up.
+
 ## [3.2.0] - 2026-11-18
 
 - Fixed: the Songs list shows a song once, even when the same song is in several folders. Folders and Albums still show every file.
