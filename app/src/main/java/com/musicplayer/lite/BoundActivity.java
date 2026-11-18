@@ -87,6 +87,10 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
         final android.content.Intent again = new android.content.Intent(getIntent());
         final View sv = findScroll(getWindow().getDecorView());
         if (sv != null) again.putExtra(EXTRA_SCROLL_Y, sv.getScrollY());
+        // What the screen showed (a tab, an open folder, a search) comes back too, as after recreate().
+        final Bundle keep = new Bundle();
+        saveForRestart(keep);
+        if (!keep.isEmpty()) again.putExtra(EXTRA_RESTART_STATE, keep);
         again.addFlags(android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
         finish();
         overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
@@ -95,6 +99,22 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
     }
 
     static final String EXTRA_SCROLL_Y = "scrollY";
+    static final String EXTRA_RESTART_STATE = "restartState";
+
+    /** A screen that shows a tab, a folder or a search writes it here, so that a soft restart keeps it. */
+    protected void saveForRestart(Bundle out) {
+    }
+
+    /**
+     * The state to start from: the saved state after a rotation, or what {@link #saveForRestart} kept for a
+     * soft restart (taken once, so that a later rotation does not bring it back).
+     */
+    protected Bundle restartState(Bundle state) {
+        if (state != null) return state;
+        final Bundle kept = getIntent().getBundleExtra(EXTRA_RESTART_STATE);
+        getIntent().removeExtra(EXTRA_RESTART_STATE);
+        return kept;
+    }
 
     private static View findScroll(View v) {
         if (v instanceof android.widget.ScrollView) return v;
@@ -111,6 +131,7 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
     /** After a soft restart: put a ScrollView back where it was. */
     protected void restoreScroll() {
         final int y = getIntent().getIntExtra(EXTRA_SCROLL_Y, 0);
+        getIntent().removeExtra(EXTRA_SCROLL_Y);   // once: a later rotation keeps the place the user scrolled to
         final View sv = findScroll(getWindow().getDecorView());
         if (y > 0 && sv != null) sv.post(() -> sv.scrollTo(0, y));
     }

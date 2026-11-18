@@ -4,6 +4,14 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.3.1] - 2026-11-18
+
+- Fixed: after a look was changed in Settings, the library went back to the first tab and lost the open folder, album or search. It now comes back where you were.
+- Fixed: a song that the radio lists twice after a USB drive is plugged in again could still say "the file could not be opened". The app now also learns about a second row that appears later, and finds it again after the app is closed.
+- Fixed: the playing song was sometimes not marked in the Songs list (when it was played from another folder that has the same song), and the list did not start at it.
+- Fixed: turning the screen no longer jumps the list back to the playing song.
+- Faster: searching in a big library.
+
 ## [3.3.0] - 2026-11-18
 
 - Fixed: the blink when a look is changed in Settings. The screen now fades to the new look and stays where you were scrolled.
