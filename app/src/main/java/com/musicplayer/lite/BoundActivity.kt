@@ -78,6 +78,10 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
         val again = Intent(intent)
         val sv = findScroll(window.decorView)
         if (sv != null) again.putExtra(EXTRA_SCROLL_Y, sv.scrollY)
+        // What the screen showed (a tab, an open folder, a search) comes back too, as after recreate().
+        val keep = Bundle()
+        saveForRestart(keep)
+        if (!keep.isEmpty) again.putExtra(EXTRA_RESTART_STATE, keep)
         again.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
         finish()
         overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
@@ -86,8 +90,23 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
     }
 
     /** After a soft restart: put a ScrollView back where it was. */
+    /** A screen that shows a tab, a folder or a search writes it here, so that a soft restart keeps it. */
+    protected open fun saveForRestart(out: Bundle) {}
+
+    /**
+     * The state to start from: the saved state after a rotation, or what [saveForRestart] kept for a
+     * soft restart (taken once, so that a later rotation does not bring it back).
+     */
+    protected fun restartState(state: Bundle?): Bundle? {
+        if (state != null) return state
+        val kept = intent.getBundleExtra(EXTRA_RESTART_STATE)
+        intent.removeExtra(EXTRA_RESTART_STATE)
+        return kept
+    }
+
     protected fun restoreScroll() {
         val y = intent.getIntExtra(EXTRA_SCROLL_Y, 0)
+        intent.removeExtra(EXTRA_SCROLL_Y)   // once: a later rotation keeps the place the user scrolled to
         val sv = findScroll(window.decorView)
         if (y > 0 && sv != null) sv.post { sv.scrollTo(0, y) }
     }
@@ -426,6 +445,7 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
         private const val REQ_WRITE = 9002
 
         const val EXTRA_SCROLL_Y = "scrollY"
+        const val EXTRA_RESTART_STATE = "restartState"
 
         @JvmField
         val SLEEP_MINUTES = intArrayOf(15, 30, 45, 60)

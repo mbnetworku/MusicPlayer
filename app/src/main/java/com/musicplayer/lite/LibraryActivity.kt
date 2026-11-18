@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.IdentityHashMap
 import java.util.Random
 
 /**
@@ -158,12 +159,17 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             override fun afterTextChanged(s: Editable) {}
         })
 
-        if (state != null) {
-            tab = skipHiddenTab(state.getInt(STATE_TAB, 0))
-            restoreFolder = state.getString(STATE_FOLDER)
-            restoreGroup = state.getString(STATE_GROUP)
-            query = state.getString(STATE_QUERY, "")
-            if (query.isNotEmpty()) searchBar.visibility = View.VISIBLE
+        val kept = restartState(state)
+        if (kept != null) {
+            tab = skipHiddenTab(Fmt.clamp(kept.getInt(STATE_TAB, 0), 0, tabViews.size - 1))
+            restoreFolder = kept.getString(STATE_FOLDER)
+            restoreGroup = kept.getString(STATE_GROUP)
+            query = kept.getString(STATE_QUERY, "")
+            if (query.isNotEmpty()) {
+                searchBar.visibility = View.VISIBLE
+                if (searchInput.text.isEmpty()) searchInput.setText(query)
+            }
+            scrolledToPlaying = true   // the screen comes back where the user was, not at the playing song
         } else {
             tab = skipHiddenTab(Fmt.clamp(prefs.lastTab(), 0, tabViews.size - 1))
         }
@@ -237,6 +243,10 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
+        saveForRestart(out)
+    }
+
+    override fun saveForRestart(out: Bundle) {
         out.putInt(STATE_TAB, tab)
         out.putString(STATE_QUERY, query)
         folder?.let { out.putString(STATE_FOLDER, it.path) }
@@ -256,8 +266,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     override fun onPlaybackUpdated() {
         val s = service ?: return
-        val t = s.currentTrack()
-        adapter.setCurrentTrack(t?.id ?: -1)
+        adapter.setCurrentTrack(currentId())
         adapter.setPlaying(s.isPlaying())
         scrollToPlayingOnce()
         eqBars.setPlaying(s.isPlaying())
@@ -362,6 +371,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             else -> {
                 val all = sorted(library.songs())
                 val src = if (searching) searchResults(all) else all
+                val numbers = IdentityHashMap<Track, Int>()
+                if (searching) for (i in all.indices) numbers[all[i]] = i + 1
                 context = src
                 val letters = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse()
                 if (!searching && src.isNotEmpty()) {
@@ -377,7 +388,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                         }
                     }
                     val row = RowAdapter.Row.track(src[i], RowAdapter.SUB_ARTIST_ALBUM, i)
-                    if (searching) row.number = all.indexOf(src[i]) + 1   // its number in the Songs list
+                    if (searching) numbers[src[i]]?.let { row.number = it }   // its number in the Songs list
                     rows.add(row)
                 }
                 indexed = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse()
@@ -408,7 +419,23 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         }
     }
 
-    private fun currentId(): Long = service?.currentTrack()?.id ?: -1
+    /**
+     * The id of the row that stands for the playing song. The Songs list shows a song once, so the row that
+     * plays can be another row of the same song (from another folder, or the second row of a USB drive that
+     * was mounted again): then the row of the same song in the list is the one that is marked.
+     */
+    private fun currentId(): Long {
+        val t = service?.currentTrack() ?: return -1
+        var same: Track? = null
+        for (i in 0 until adapter.count) {
+            val r = adapter.getItem(i)
+            if (r.type != RowAdapter.TRACK) continue
+            val rt = r.track ?: continue
+            if (rt.id == t.id) return t.id
+            if (same == null && Library.sameSong(rt, t)) same = rt
+        }
+        return same?.id ?: t.id
+    }
 
     private fun addFolderRows(rows: MutableList<RowAdapter.Row>) {
         val vroot = visibleRoot()

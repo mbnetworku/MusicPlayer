@@ -28,6 +28,9 @@ final class TestMedia {
             {5L, "Ember", "Okoro", "Fieldwork", 13L, 361000, 1, "/storage/1234-ABCD/Songs/Ember.mp3"},
     };
 
+    /** More rows, in the same form as {@link #SONGS}, that a test adds (cleared by {@link #resetSingletons}). */
+    static final java.util.List<Object[]> EXTRA = new java.util.ArrayList<>();
+
     /** The ids of the songs the fake MediaStore was asked to delete. */
     static final java.util.List<Long> DELETED = new java.util.ArrayList<>();
 
@@ -40,7 +43,9 @@ final class TestMedia {
         @Override
         public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
             MatrixCursor c = new MatrixCursor(projection);
-            for (Object[] s : SONGS) {
+            final java.util.List<Object[]> all = new java.util.ArrayList<>(java.util.Arrays.asList(SONGS));
+            all.addAll(EXTRA);
+            for (Object[] s : all) {
                 Object[] row = new Object[projection.length];
                 for (int i = 0; i < projection.length; i++) row[i] = value(projection[i], s);
                 c.addRow(row);
@@ -112,6 +117,7 @@ final class TestMedia {
     /** The app keeps one Library, Prefs and ArtLoader per process; tests need fresh ones. */
     static void resetSingletons() {
         DELETED.clear();
+        EXTRA.clear();
         EqBarsView.resetClock();
         Diag.reset();
         PlayerWidget.forgetPublished();
