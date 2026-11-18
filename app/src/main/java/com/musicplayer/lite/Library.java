@@ -54,6 +54,7 @@ final class Library {
 
     private static final class Snapshot {
         List<Track> tracks = Collections.emptyList();
+        List<Track> songs = Collections.emptyList();
         Map<Long, Track> byId = Collections.emptyMap();
         Map<String, Track> byPath = Collections.emptyMap();
         List<Group> albums = Collections.emptyList();
@@ -93,6 +94,9 @@ final class Library {
     private static final long CHANGE_QUIET_MS = 1500;
     private long firstChangeAt;
 
+    /** How many reloads have finished, also those that found nothing new. For the tests. */
+    static final java.util.concurrent.atomic.AtomicInteger RELOADS = new java.util.concurrent.atomic.AtomicInteger();
+
     private Snapshot data = new Snapshot();
     private boolean loaded;
     private boolean loading;
@@ -119,6 +123,11 @@ final class Library {
 
     List<Track> tracks() {
         return data.tracks;
+    }
+
+    /** The Songs list: every file, but a song that is in the library several times shows once. */
+    List<Track> songs() {
+        return data.songs;
     }
 
     Track byId(long id) {
@@ -160,11 +169,11 @@ final class Library {
 
     List<Track> search(String query) {
         String q = query.trim();
-        if (q.isEmpty()) return data.tracks;
+        if (q.isEmpty()) return data.songs;
         String[] tokens = q.split("\\s+");
         List<Track> out = new ArrayList<>();
         outer:
-        for (Track t : data.tracks) {
+        for (Track t : data.songs) {
             for (String k : tokens) {
                 if (!(Fmt.containsIgnoreCase(t.title, k)
                         || Fmt.containsIgnoreCase(t.artist, k)
@@ -222,11 +231,15 @@ final class Library {
             final Snapshot s = query(showAll);
             Diag.reloaded(SystemClock.elapsedRealtime() - started, s.tracks.size());
             main.post(() -> {
-                data = s;
+                // A reload that found the same songs changes nothing, so the screen is not redrawn
+                // (a USB drive that keeps announcing changes made the list blink).
+                RELOADS.incrementAndGet();
+                final boolean same = loaded && sameTracks(data.tracks, s.tracks);
+                if (!same) data = s;
                 loaded = true;
                 loading = false;
-                ArtLoader.get(app).forgetMisses();
-                for (Listener l : new ArrayList<>(listeners)) l.onLibraryChanged();
+                if (!same) ArtLoader.get(app).forgetMisses();
+                if (!same) for (Listener l : new ArrayList<>(listeners)) l.onLibraryChanged();
                 List<Runnable> run = new ArrayList<>(waiting);
                 waiting.clear();
                 for (Runnable r : run) r.run();
@@ -331,6 +344,7 @@ final class Library {
         }
 
         s.tracks = Collections.unmodifiableList(out);
+        s.songs = Collections.unmodifiableList(withoutRepeats(out));
         s.byId = byId;
         s.byPath = byPath;
         s.albums = buildAlbums(out, coll);
@@ -338,6 +352,30 @@ final class Library {
         s.root = FolderTree.build(out);
         s.folders = FolderTree.countFolders(s.root);
         return s;
+    }
+
+    /** Same title, artist, album and length (to the second) is one song, whatever the folder. */
+    static List<Track> withoutRepeats(List<Track> sorted) {
+        final Set<String> seen = new HashSet<>(sorted.size() * 2);
+        final List<Track> out = new ArrayList<>(sorted.size());
+        for (Track t : sorted) {
+            final String key = (t.title + "|" + t.artist + "|" + t.album).toLowerCase(Locale.ROOT)
+                    + "|" + t.durationMs / 1000;
+            if (seen.add(key)) out.add(t);
+        }
+        return out;
+    }
+
+    private static boolean sameTracks(List<Track> a, List<Track> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            final Track x = a.get(i), y = b.get(i);
+            if (x.id != y.id || !x.title.equals(y.title) || !x.path().equals(y.path())
+                    || x.durationMs != y.durationMs || !x.artist.equals(y.artist) || !x.album.equals(y.album)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

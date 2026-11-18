@@ -425,7 +425,8 @@ public class LibraryActivity extends BoundActivity
                 addFavoriteRows(rows);
                 break;
             default: {
-                List<Track> src = sorted(searching ? library.search(query) : library.tracks());
+                final List<Track> all = sorted(library.songs());
+                List<Track> src = searching ? searchResults(all) : all;
                 context = src;
                 final boolean letters = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse();
                 if (!searching && !src.isEmpty()) {
@@ -440,7 +441,9 @@ public class LibraryActivity extends BoundActivity
                             lastLetter = letter;
                         }
                     }
-                    rows.add(RowAdapter.Row.track(src.get(i), RowAdapter.SUB_ARTIST_ALBUM, i));
+                    final RowAdapter.Row row = RowAdapter.Row.track(src.get(i), RowAdapter.SUB_ARTIST_ALBUM, i);
+                    if (searching) row.number = all.indexOf(src.get(i)) + 1;   // its number in the Songs list
+                    rows.add(row);
                 }
                 indexed = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse();
                 break;
@@ -487,6 +490,23 @@ public class LibraryActivity extends BoundActivity
         for (int i = 0; i < tracks.size(); i++) {
             rows.add(RowAdapter.Row.track(tracks.get(i), RowAdapter.SUB_ARTIST_ALBUM, i));
         }
+    }
+
+    /** A number finds the song with that number in the Songs list; words find songs by name. */
+    private List<Track> searchResults(List<Track> all) {
+        final String q = query.trim();
+        final List<Track> found = sorted(library.search(q));
+        if (q.length() > 0 && q.length() <= 6 && q.matches("[0-9]+")) {
+            final int n = Integer.parseInt(q);
+            if (n >= 1 && n <= all.size()) {
+                final Track byNumber = all.get(n - 1);
+                final List<Track> out = new ArrayList<>(found.size() + 1);
+                out.add(byNumber);
+                for (Track t : found) if (t != byNumber) out.add(t);
+                return out;
+            }
+        }
+        return found;
     }
 
     private List<Track> sorted(List<Track> tracks) {
@@ -550,7 +570,7 @@ public class LibraryActivity extends BoundActivity
             subtitle.setText("");   // the header row above the list says how many songs there are
             return;
         }
-        int songs = library.tracks().size();
+        int songs = library.songs().size();
         if (songs == 0) {
             subtitle.setText("");
             return;
@@ -572,7 +592,7 @@ public class LibraryActivity extends BoundActivity
                 if (permissionDenied) openAppSettings();
                 else requestPermission();
             });
-        } else if (library.isLoaded() && library.tracks().isEmpty()) {
+        } else if (library.isLoaded() && library.songs().isEmpty()) {
             emptyTitle.setText(R.string.empty_none_title);
             emptyBody.setText(R.string.empty_none_body);
             emptyAction.setText(R.string.empty_none_action);

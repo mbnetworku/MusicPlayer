@@ -4,6 +4,13 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.2.0] - 2026-11-18
+
+- Fixed: the Songs list shows a song once, even when the same song is in several folders. Folders and Albums still show every file.
+- Fixed: the list no longer redraws (and blinks) when the radio announces a change that did not change any song.
+- New: the playing screen shows which song is playing, for example "12 / 1444", before the artist.
+- New: search finds a song by its number. Type 25 and the song with number 25 comes first.
+
 ## [3.1.0] - 2026-11-18
 
 - Changed: the Material look is removed. The app looks as it did in version 1.26.0: the Classic and New looks, with the Design choice in Settings. The icons are the same as before.

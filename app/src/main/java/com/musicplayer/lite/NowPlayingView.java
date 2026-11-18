@@ -185,14 +185,20 @@ public class NowPlayingView extends LinearLayout {
         refresh();
     }
 
+    /** "12 / 1444 · ": which song of the queue is playing; empty when nothing is. */
+    private String place = "";
+
     /** Re-reads everything from the service. */
     void refresh() {
         if (service == null) {
+            place = "";
             render(null, false, 0, 0, false, PlayQueue.REPEAT_OFF);
             return;
         }
+        final PlayQueue q = service.queue();
+        place = q.current() == null ? "" : (q.position() + 1) + " / " + q.size() + " · ";
         render(service.currentTrack(), service.isPlaying(), service.position(), service.duration(),
-                service.queue().isShuffle(), service.queue().repeat());
+                q.isShuffle(), q.repeat());
     }
 
     /** Called about twice a second while visible: moves the seek bar. */
@@ -209,7 +215,7 @@ public class NowPlayingView extends LinearLayout {
         shown = t;
         final Context c = getContext();
         title.setText(has ? t.title : c.getString(R.string.nothing_playing));
-        artist.setText(has ? t.artist + " · " + t.album : c.getString(R.string.nothing_playing_hint));
+        artist.setText(has ? place + t.artist + " · " + t.album : c.getString(R.string.nothing_playing_hint));
         seek.setEnabled(has);
         seek.setMax(Math.max(1, durMs));
         if (!dragging) {

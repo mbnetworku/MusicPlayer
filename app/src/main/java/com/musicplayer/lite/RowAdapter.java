@@ -55,6 +55,8 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         /** Icon for folder rows and for groups without art. */
         final int icon;
         final Object tag;
+        /** The number shown in front of a song; 0 means index + 1. */
+        int number;
 
         private Row(int type, String title, String sub, String path, boolean actions,
                     Track track, int subMode, int index, int icon, Object tag) {
@@ -296,7 +298,7 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         // The song's place in the list: 1, 2, 3 ... The playing one is in the accent colour.
         h.number.setVisibility(r.type == TRACK ? View.VISIBLE : View.GONE);
         if (r.type == TRACK) {
-            h.number.setText(String.valueOf(r.index + 1));
+            h.number.setText(String.valueOf(r.number > 0 ? r.number : r.index + 1));
             h.number.setTextColor(current ? accent : secondary);
         }
 

@@ -357,8 +357,8 @@ public class AuditFixesTest {
     @Test
     public void aNeverEndingStreamOfChangesStillReloadsTheList() throws Exception {
         final Library library = Library.get(app);
-        final AtomicInteger reloads = new AtomicInteger();
-        library.addListener(reloads::incrementAndGet);
+        final int before = Library.RELOADS.get();
+        final java.util.function.IntSupplier reloads = () -> Library.RELOADS.get() - before;
         Uri uri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
         java.util.Collection<android.database.ContentObserver> observers = org.robolectric.Shadows.shadowOf(app.getContentResolver())
                 .getContentObservers(uri);
@@ -369,22 +369,22 @@ public class AuditFixesTest {
             ShadowLooper.idleMainLooper(1000, TimeUnit.MILLISECONDS);
             TestMedia.idle();
         }
-        waitFor(() -> reloads.get() > 0);
-        assertTrue("it reloaded although the changes never stopped", reloads.get() >= 1);
+        waitFor(() -> reloads.getAsInt() > 0);
+        assertTrue("it reloaded although the changes never stopped", reloads.getAsInt() >= 1);
     }
 
     @Test
     public void aQuietPeriodStillReloadsAfterTheShortWait() throws Exception {
         final Library library = Library.get(app);
-        final AtomicInteger reloads = new AtomicInteger();
-        library.addListener(reloads::incrementAndGet);
+        final int before = Library.RELOADS.get();
+        final java.util.function.IntSupplier reloads = () -> Library.RELOADS.get() - before;
         Uri uri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
         for (android.database.ContentObserver o : org.robolectric.Shadows.shadowOf(app.getContentResolver())
                 .getContentObservers(uri)) {
             o.dispatchChange(false, uri);
         }
         ShadowLooper.idleMainLooper(1600, TimeUnit.MILLISECONDS);
-        waitFor(() -> reloads.get() > 0);
-        assertEquals(1, reloads.get());
+        waitFor(() -> reloads.getAsInt() > 0);
+        assertEquals(1, reloads.getAsInt());
     }
 }
