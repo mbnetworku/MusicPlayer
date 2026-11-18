@@ -27,8 +27,6 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
     private boolean scanning;
 
     private static final int REQ_PICK = 9100;
-    /** Where Settings was scrolled to when it was shown again with a new look. */
-    private static final String EXTRA_SCROLL = "scroll";
     private static final int REQ_WALLPAPER = 9101;
 
     private TextView action;
@@ -39,17 +37,13 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_settings);
+        setContentView(Design.isNew(this) ? R.layout.activity_settings_new : R.layout.activity_settings);
         prepareWindow();
         prefs = Prefs.get(this);
         library = Library.get(this);
         updater = Updater.get(this);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        final int scrollTo = getIntent().getIntExtra(EXTRA_SCROLL, 0);
-        if (scrollTo > 0) {
-            final View scroll = findViewById(R.id.settings_scroll);
-            scroll.post(() -> scroll.scrollTo(0, scrollTo));
-        }
+        bindDesign();
         bindAppearance();
         bindBackground();
         bindClarity();
@@ -66,25 +60,6 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         diagView.setText(getString(R.string.set_diag) + "\n" + diag);
         diagView.setVisibility(diag.isEmpty() ? View.GONE : View.VISIBLE);
         findViewById(R.id.about_source).setOnClickListener(v -> openUrl(repoUrl()));
-        tintTiles(findViewById(android.R.id.content), Design.accent(this));
-    }
-
-    /**
-     * Material: every icon tile has the accent colour of the phone, instead of a different colour each.
-     * The glyph is dark on a light accent and white on a dark one, so it can always be seen.
-     */
-    private static void tintTiles(View v, int accent) {
-        final boolean lightTile = android.graphics.Color.luminance(accent) > 0.5f;
-        final int glyph = lightTile ? 0xFF1C1B1F : 0xFFFFFFFF;
-        if (v instanceof ImageView && (v.getId() == R.id.set_icon || v.getBackgroundTintList() != null)) {
-            final ImageView tile = (ImageView) v;
-            tile.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-            tile.setImageTintList(android.content.res.ColorStateList.valueOf(glyph));
-        }
-        if (v instanceof android.view.ViewGroup) {
-            final android.view.ViewGroup group = (android.view.ViewGroup) v;
-            for (int i = 0; i < group.getChildCount(); i++) tintTiles(group.getChildAt(i), accent);
-        }
     }
 
     @Override
@@ -92,24 +67,6 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         super.onStart();
         updater.addListener(this);
         render();
-    }
-
-    /**
-     * Shows Settings again with the look that was just chosen. A plain recreate() makes the whole screen
-     * blink. Here the new screen fades in over the old one and opens at the same place in the list.
-     */
-    private void restyle() {
-        final View scroll = findViewById(R.id.settings_scroll);
-        final Intent again = new Intent(this, SettingsActivity.class)
-                .putExtra(EXTRA_SCROLL, scroll == null ? 0 : scroll.getScrollY());
-        startActivity(again);
-        finish();
-        if (Build.VERSION.SDK_INT >= 34) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, android.R.anim.fade_in, android.R.anim.fade_out);
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, android.R.anim.fade_in, android.R.anim.fade_out);
-        } else {
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        }
     }
 
     /** Says whether the permission is on (it is changed on Android's own page, so this is read again on return). */
@@ -141,6 +98,30 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         render();
     }
 
+    // ---- design ---------------------------------------------------------------------------------------
+
+    /** Classic or New for the whole app, and Classic or New for the playing screen on its own. */
+    private void bindDesign() {
+        final RadioGroup app = findViewById(R.id.design_group);
+        app.check(prefs.design() == Design.NEW ? R.id.design_new : R.id.design_classic);
+        app.setOnCheckedChangeListener((g, id) -> {
+            final int chosen = id == R.id.design_new ? Design.NEW : Design.CLASSIC;
+            if (chosen == prefs.design()) return;
+            g.setOnCheckedChangeListener(null);   // the screen is rebuilt; keep the new choice as shown
+            prefs.setDesign(chosen);
+            recreate();
+        });
+        final RadioGroup player = findViewById(R.id.player_design_group);
+        player.check(prefs.playerDesign() == Design.NEW ? R.id.player_design_new : R.id.player_design_classic);
+        player.setOnCheckedChangeListener((g, id) -> {
+            final int chosen = id == R.id.player_design_new ? Design.NEW : Design.CLASSIC;
+            if (chosen == prefs.playerDesign()) return;
+            g.setOnCheckedChangeListener(null);
+            prefs.setPlayerDesign(chosen);
+            recreate();
+        });
+    }
+
     // ---- appearance --------------------------------------------------------------------------------
 
     private void bindAppearance() {
@@ -153,7 +134,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                     : id == R.id.theme_dark ? Appearance.DARK : Appearance.FOLLOW_DEVICE;
             if (chosen != prefs.themeMode()) {
                 prefs.setThemeMode(chosen);
-                restyle();
+                recreate();
             }
         });
 
@@ -163,12 +144,19 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         ((TextView) findViewById(R.id.theme_system_now)).setText(getString(R.string.theme_system_now,
                 getString(deviceDark ? R.string.mode_dark : R.string.mode_light)));
 
-        Switch glass = setupRow(R.id.row_glass, R.string.set_glass, R.string.set_glass_sub, true);
-        glass.setChecked(prefs.glass());
-        glass.setOnCheckedChangeListener((b, on) -> {
-            prefs.setGlass(on);
-            restyle();
-        });
+        if (findViewById(R.id.row_glass) != null) {   // the New design's Settings has no switch: it is always glass
+            Switch glass = setupRow(R.id.row_glass, R.string.set_glass, R.string.set_glass_sub, true);
+            glass.setChecked(prefs.glass());
+            glass.setOnCheckedChangeListener((b, on) -> {
+                prefs.setGlass(on);
+                recreate();
+            });
+            if (Design.isNew(this)) {
+                glass.setOnCheckedChangeListener(null);
+                glass.setChecked(true);
+                glass.setEnabled(false);
+            }
+        }
 
         Switch vibrate = setupRow(R.id.row_vibrate, R.string.set_vibrate, R.string.set_vibrate_sub, true);
         vibrate.setChecked(prefs.vibrate());
@@ -199,7 +187,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                 if (ids[i] == id && i != prefs.glassClarity()) {
                     group.setOnCheckedChangeListener(null);
                     prefs.setGlassClarity(i);
-                    restyle();   // every panel is drawn again with the new transparency
+                    recreate();   // every panel is drawn again with the new transparency
                 }
             }
         });
@@ -276,7 +264,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         group.setOnCheckedChangeListener(null);
         group.check(idForBackground(background));
         prefs.setGlassBackground(background);
-        restyle();
+        recreate();
     }
 
     private void pickPicture() {

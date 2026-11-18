@@ -4,37 +4,6 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
-## [3.0.0] - 2026-11-17
-
-- Changed: the app has one design now, Material. Classic and New are gone, and so is the Design choice in Settings. Everyone gets Material, also if they had chosen Classic or New before.
-- Changed: the whole app uses the accent colour of your phone on Android 12 and newer, so it matches your wallpaper. On Android 8 to 11 it is a fixed blue. The buttons, the switches, the equalizer bars, the heart and the playing row all follow it. Before, some of them were still red.
-- Kept: Delete stays red, so it is easy to see that it cannot be undone.
-- Kept: the equalizer bar styles (Bars, Dots, Mirror, Wave and None), the glass panels and every other setting.
-
-## [2.1.1] - 2026-11-17
-
-- Fixed: a song could be listed twice when the phone's music library held the same file under two entries. The app now shows each file once. This is a possible cause of duplicate songs after changing between dark and light mode; if you still see a song twice, please tell us where.
-
-## [2.1.0] - 2026-11-16
-
-- Changed: Settings has a new look in the Material design. The choices are in rounded groups, with an icon in front of each option. The icons use the accent colour of your phone, so none is purple or pink.
-- Kept: every choice is still there, including the Glass switch. Classic keeps its plain list and New keeps its own look.
-
-## [2.0.2] - 2026-11-16
-
-- Fixed: the screen blinked every time you changed a choice in Settings, such as Light or Dark, the design, the glass or the ambient background. Settings now fades to the new look and stays at the same place in the list.
-- Fixed: a screen that waited in the background could miss a look change after the third design was added. Each combination of looks now has its own mark, so the screen always rebuilds when it must.
-
-## [2.0.1] - 2026-11-15
-
-- Changed: the menu of the three dots (⋯) has a new look in the Material design. It is a solid card with a small handle at the top. Each option has its icon on a rounded tile, in the accent colour. Delete stays red and Cancel is a large rounded button. Classic and New keep their glass menu.
-
-## [2.0.0] - 2026-11-15
-
-- Changed: the app has a new default look, Material. Its accent colour is taken from the phone's own colours on Android 12 and newer, so it matches the wallpaper. On Android 8 to 11 it is a fixed blue. It also has large rounded cards, tiles and covers. Settings, under Design, has Material, Classic and New. Material is the default for the app and for the playing screen.
-- Kept: Classic and New are still there. A choice you made before stays as it was. Only a phone that never changed the design sees the new look.
-- Note: the look is set through the app's theme and shapes. Some screens keep their Classic layout, so they now show the new colours and corners but not a new arrangement.
-
 ## [1.26.0] - 2026-11-15
 
 - New: a sleep timer. The music stops by itself after 15, 30, 45 or 60 minutes, or at the end of the song that is playing. It gets quieter over the last few seconds, then pauses. Good for falling asleep with music.

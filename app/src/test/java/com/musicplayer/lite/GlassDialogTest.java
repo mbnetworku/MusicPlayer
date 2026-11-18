@@ -84,7 +84,7 @@ public class GlassDialogTest {
         TextView normal = items.getChildAt(0).findViewById(R.id.gd_item_label);
         TextView danger = items.getChildAt(1).findViewById(R.id.gd_item_label);
         assertEquals(activity.getColor(R.color.text_primary), normal.getCurrentTextColor());
-        assertEquals("destructive rows are red", activity.getColor(R.color.danger), danger.getCurrentTextColor());
+        assertEquals("destructive rows are red", activity.getColor(R.color.accent_text), danger.getCurrentTextColor());
 
         items.getChildAt(1).performClick();
         assertEquals(1, deleted.get());

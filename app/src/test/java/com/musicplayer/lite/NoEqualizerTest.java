@@ -57,15 +57,18 @@ public class NoEqualizerTest {
     }
 
     @Test
-    public void settingsOffersNoneAndTheOtherBarStyles() {
-        prefs.setBarStyle(0);
-        SettingsActivity a = open(SettingsActivity.class).get();
-        RadioGroup g = a.findViewById(R.id.bar_style_group);
-        assertEquals(5, g.getChildCount());
-        g.check(R.id.bar_style_none);
-        assertEquals(EqBarsView.STYLE_NONE, prefs.barStyle());
-        g.check(R.id.bar_style_wave);
-        assertEquals(EqBarsView.STYLE_WAVE, prefs.barStyle());
+    public void settingsOffersNoneInBothDesigns() {
+        for (int design : new int[]{Design.CLASSIC, Design.NEW}) {
+            prefs.setDesign(design);
+            prefs.setBarStyle(0);
+            SettingsActivity a = open(SettingsActivity.class).get();
+            RadioGroup g = a.findViewById(R.id.bar_style_group);
+            assertEquals(5, g.getChildCount());
+            g.check(R.id.bar_style_none);
+            assertEquals(EqBarsView.STYLE_NONE, prefs.barStyle());
+            g.check(R.id.bar_style_wave);
+            assertEquals(EqBarsView.STYLE_WAVE, prefs.barStyle());
+        }
     }
 
     @Test
@@ -111,7 +114,8 @@ public class NoEqualizerTest {
     }
 
     @Test
-    public void theMiniPlayerHasNoBarsEither() {
+    public void theNewMiniPlayerHasNoBarsEither() {
+        prefs.setDesign(Design.NEW);
         prefs.setBarStyle(EqBarsView.STYLE_NONE);
         LibraryActivity a = open(LibraryActivity.class).get();
         assertEquals(View.GONE, a.findViewById(R.id.mini_bars).getVisibility());

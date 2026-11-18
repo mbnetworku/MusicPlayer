@@ -28,9 +28,6 @@ final class TestMedia {
             {5L, "Ember", "Okoro", "Fieldwork", 13L, 361000, 1, "/storage/1234-ABCD/Songs/Ember.mp3"},
     };
 
-    /** When true the fake MediaStore lists the first song a second time, under another id. */
-    static boolean listFirstSongTwice;
-
     /** The ids of the songs the fake MediaStore was asked to delete. */
     static final java.util.List<Long> DELETED = new java.util.ArrayList<>();
 
@@ -46,13 +43,6 @@ final class TestMedia {
             for (Object[] s : SONGS) {
                 Object[] row = new Object[projection.length];
                 for (int i = 0; i < projection.length; i++) row[i] = value(projection[i], s);
-                c.addRow(row);
-            }
-            if (listFirstSongTwice) {
-                Object[] copy = SONGS[0].clone();
-                copy[0] = 101L;
-                Object[] row = new Object[projection.length];
-                for (int i = 0; i < projection.length; i++) row[i] = value(projection[i], copy);
                 c.addRow(row);
             }
             return c;
@@ -122,7 +112,6 @@ final class TestMedia {
     /** The app keeps one Library, Prefs and ArtLoader per process; tests need fresh ones. */
     static void resetSingletons() {
         DELETED.clear();
-        listFirstSongTwice = false;
         EqBarsView.resetClock();
         Diag.reset();
         PlayerWidget.forgetPublished();

@@ -124,21 +124,20 @@ final class GlassDialog {
 
     /** Builds the content without showing it, so it can also be drawn on its own. */
     View build() {
-        root = LayoutInflater.from(context).inflate(sheet ? R.layout.dialog_sheet_material : R.layout.dialog_glass, null);
+        root = LayoutInflater.from(context).inflate(sheet ? R.layout.dialog_sheet : R.layout.dialog_glass, null);
         View card = root.findViewById(R.id.gd_card);
-        if (sheet) {
-            card.setBackgroundResource(R.drawable.m_sheet_bg);
-        } else {
-            card.setBackground(GlassDrawable.dialog(context));
-            card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-            card.setClipToOutline(true);
-        }
+        card.setBackground(GlassDrawable.dialog(context));
+        card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        card.setClipToOutline(true);
 
         TextView titleView = root.findViewById(R.id.gd_title);
         setText(titleView, title);
         TextView negativeView = root.findViewById(R.id.gd_negative);
         if (sheet) {
             fillSheet();
+            negativeView.setBackground(GlassDrawable.dialog(context));
+            negativeView.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            negativeView.setClipToOutline(true);
             negativeView.setText(negativeLabel != null ? negativeLabel : context.getString(R.string.dialog_cancel));
             negativeView.setOnClickListener(v -> finish(negative));
         } else {
@@ -192,16 +191,15 @@ final class GlassDialog {
         LinearLayout list = root.findViewById(R.id.gd_items);
         LayoutInflater inflater = LayoutInflater.from(context);
         for (Item item : items) {
-            View row = inflater.inflate(R.layout.row_sheet_item_material, list, false);
+            View row = inflater.inflate(R.layout.row_sheet_item, list, false);
             ImageView icon = row.findViewById(R.id.gd_item_icon);
             TextView label = row.findViewById(R.id.gd_item_label);
             label.setText(item.label);
-            // The icon is the accent colour, and a delete is red.
-            final int color = context.getColor(item.destructive ? R.color.danger : R.color.text_primary);
+            final int color = context.getColor(item.destructive ? R.color.accent_text : R.color.text_primary);
             label.setTextColor(color);
             if (item.icon != 0) {
                 icon.setImageResource(item.icon);
-                icon.setColorFilter(item.destructive ? color : Design.accent(context));
+                icon.setColorFilter(color);
             }
             final Runnable action = item.action;
             row.setOnClickListener(v -> finish(action));

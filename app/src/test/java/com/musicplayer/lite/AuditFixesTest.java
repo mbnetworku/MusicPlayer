@@ -314,7 +314,8 @@ public class AuditFixesTest {
     }
 
     @Test
-    public void settingsShowsTheBackgroundWorkNote() {
+    public void theNewSettingsShowsThemToo() {
+        prefs.setDesign(Design.NEW);
         Diag.count(Diag.ART_SKIPPED);
         SettingsActivity a = Robolectric.buildActivity(SettingsActivity.class).create().start().resume().get();
         assertEquals(View.VISIBLE, a.findViewById(R.id.diag_text).getVisibility());

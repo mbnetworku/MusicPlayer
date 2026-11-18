@@ -44,9 +44,9 @@ final class Appearance {
         return night == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    /** The liquid-glass panels are on unless the switch in Settings turned them off. */
+    /** The New design is always glass; Classic has the switch in Settings. */
     static boolean glass(Context c) {
-        return Prefs.get(c).glass();
+        return Design.isNew(c) || Prefs.get(c).glass();
     }
 
     static int glassBackground(Context c) {
@@ -62,7 +62,7 @@ final class Appearance {
     static int signature(Context c) {
         Prefs p = Prefs.get(c);
         final int look = ((p.themeMode() * 8 + p.glassBackground()) * 2 + (p.glass() ? 1 : 0)) * 4 + p.glassClarity();
-        return look;
+        return look * 4 + Design.signature(c);
     }
 
     /** Dark icons on light backgrounds and light icons on dark ones; clear bars for glass. */

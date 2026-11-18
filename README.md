@@ -15,7 +15,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 <a href="https://github.com/mbnetworku/MusicPlayer/releases/latest"><img src="https://img.shields.io/github/v/release/mbnetworku/MusicPlayer?label=version&color=E5202B&style=for-the-badge" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 and newer">
-<img src="https://img.shields.io/badge/APK-205%20KB-555555?style=for-the-badge" alt="APK size 205 KB">
+<img src="https://img.shields.io/badge/APK-212%20KB-555555?style=for-the-badge" alt="APK size 212 KB">
 <a href="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml"><img src="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml/badge.svg" alt="Build status" height="28"></a>
 
 <br><br>
@@ -28,8 +28,8 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.0.0**, 17 November 2026 · [what's new](#whats-new) |
-| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 205 KB · Android 8.0 or newer |
+| **Latest version** | **1.26.0**, 15 November 2026 · [what's new](#whats-new) |
+| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 212 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
 **Install it in three steps**
@@ -42,22 +42,10 @@ Good to know:
 
 * **Updates install over the old app and keep your settings.** Every version from 1.7.1 is built by GitHub and signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
-* It is a young app, checked by 397 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
+* It is a young app, checked by 409 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
-
-**3.0.0**: **one design: Material.** Classic, New and the Design choice in Settings are gone. The whole app uses the accent colour of your phone on Android 12 and newer, so it matches your wallpaper (a fixed blue on Android 8 to 11): buttons, switches, the equalizer bars, the heart and the playing row. Delete stays red. The equalizer bar styles, the glass panels and every other setting are kept.
-
-**2.1.1**: a song is shown **once** even when the phone's music library lists the same file twice.
-
-**2.1.0**: **Settings has a new look** in the Material design. The choices are in rounded groups, with an icon in front of each option. The icons use the accent colour of your phone. Every choice is still there. Classic keeps its plain list and New keeps its own look.
-
-**2.0.2**: **Settings no longer blinks** when you change Light or Dark, the design, the glass or the ambient background. It fades to the new look and stays at the same place in the list.
-
-**2.0.1**: the **⋯ menu** has a new Material look: a solid card with a handle, and each option has its icon on a rounded tile.
-
-**2.0.0**: a **new Material look** is the default. On Android 12 and newer its accent colour comes from the phone's own colours, so it matches the wallpaper; on Android 8 to 11 it is a fixed blue. Cards, tiles and covers are larger and rounder. **Settings → Design** has **Material**, **Classic** and **New** for the app and for the playing screen. A choice you made before stays as it was.
 
 **1.26.0**: a **sleep timer**. The music stops by itself after 15, 30, 45 or 60 minutes, or at the end of the song that is playing. It gets quieter over the last few seconds, then pauses. On the playing screen, tap **⋯** next to the song title and choose **Sleep timer**. The menu shows how much time is left and can turn the timer off.
 
@@ -101,13 +89,7 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.0.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.0.0)** (latest) | 2026-11-17 | One design, Material, in the accent colour of the phone. Classic, New and the Design choice are removed. |
-| [2.1.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.1.1) | 2026-11-17 | A file that the music library lists twice is shown once. |
-| [2.1.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.1.0) | 2026-11-16 | Settings has a new grouped Material look, with icons in the accent colour. |
-| [2.0.2](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.2) | 2026-11-16 | Settings fades to a new look instead of blinking. |
-| [2.0.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.1) | 2026-11-15 | The ⋯ menu has a new Material look. |
-| [2.0.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v2.0.0) | 2026-11-15 | A new Material look, default for the app and playing screen, with the phone's own accent colour on Android 12 and newer. Classic and New are still choices. |
-| [1.26.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.26.0) | 2026-11-15 | A sleep timer: the music stops after a set time or at the end of the song. |
+| **[1.26.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.26.0)** (latest) | 2026-11-15 | A sleep timer: the music stops after a set time or at the end of the song. |
 | [1.25.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.25.4) | 2026-11-14 | A third way to open songs, and an optional All files access step, for Android 14 car radios. |
 | [1.25.3](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.25.3) | 2026-11-14 | Songs that fail to open are tried the other way. The message says why. |
 | [1.25.2](https://github.com/mbnetworku/MusicPlayer/releases/tag/v1.25.2) | 2026-11-14 | Fixes from the queue and overload audit: limits, deadlines and a Background work note in Settings. |
@@ -134,7 +116,7 @@ Versions 1.0.0 to 1.7.0 were test builds signed with a different key. They are o
 
 ## Why you will like it
 
-* **It wears your phone's colour.** One clean Material design: pure black or pure white pages, large rounded cards and covers, see-through glass panels, and an accent colour taken from your wallpaper on Android 12 and newer.
+* **It looks like Apple Music.** Pure black or pure white pages, large titles, round glass buttons and a floating tab bar, with see-through Liquid Glass panels.
 * **It plays every folder.** Songs, Folders, Albums, Artists and Favorites, including music on an SD card or a USB drive.
 * **You control it with your fingers.** Swipe the cover to change song. Drag the player down to close it. Sort the list your way.
 * **The equalizer moves.** Moving bars on the song that plays, in four designs (or none at all), and the equalizer of your phone is one tap away.
@@ -302,7 +284,7 @@ The app remembers your queue and position and carries on where you left off.
 
 ## Status and limits
 
-* **Checked:** 397 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* **Checked:** 409 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).

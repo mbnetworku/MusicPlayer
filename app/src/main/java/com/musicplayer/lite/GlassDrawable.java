@@ -72,11 +72,12 @@ final class GlassDrawable extends Drawable {
     /** The card of a glass dialog or action sheet. */
     static GlassDrawable dialog(Context c) {
         return new GlassDrawable(c.getResources().getDisplayMetrics().density,
-                Appearance.isNight(c), CARD, false, false, STYLE_DIALOG, 1f, accentFillFor(c));
+                Appearance.isNight(c), CARD, false, false, STYLE_DIALOG, 1f, 0xF2E5202B);
     }
 
     private static int accentFillFor(Context c) {
-        return (Design.accent(c) & 0x00FFFFFF) | 0xF2000000;
+        if (!Design.isNew(c)) return 0xF2E5202B;
+        return Appearance.isNight(c) ? 0xF23B9BFF : 0xF20A7AFF;
     }
 
     /** How much of the glass fill shows: clear glass is mostly see-through, frosted glass is the full fill. */

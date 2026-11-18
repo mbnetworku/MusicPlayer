@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and newer, light: the accent is the phone's own colour (a darker tone), and text on it is white. -->
-<resources>
-    <color name="accent">@android:color/system_accent1_600</color>
-    <color name="accent_text">@android:color/system_accent1_600</color>
-</resources>

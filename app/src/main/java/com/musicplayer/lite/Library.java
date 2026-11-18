@@ -235,20 +235,6 @@ final class Library {
         });
     }
 
-    /**
-     * The music library can list one file twice, under two ids (for example after a scan, or when a
-     * volume is mounted again). One file is one song: only the first row of a path is kept. A row with
-     * no known folder is never dropped, because its path is not known.
-     */
-    static void removeDuplicateFiles(List<Track> tracks) {
-        final Set<String> seen = new HashSet<>(tracks.size() * 2);
-        for (java.util.Iterator<Track> it = tracks.iterator(); it.hasNext(); ) {
-            final Track t = it.next();
-            if (t.dir.isEmpty() || t.fileName.isEmpty()) continue;
-            if (!seen.add(t.path())) it.remove();
-        }
-    }
-
     private Snapshot query(boolean showAll) {
         final Snapshot s = new Snapshot();
         final int sdk = Build.VERSION.SDK_INT;
@@ -325,8 +311,6 @@ final class Library {
             // No permission yet, or the provider is not ready: show an empty library.
             return s;
         }
-
-        removeDuplicateFiles(out);
 
         final Collator coll = Collator.getInstance();
         coll.setStrength(Collator.PRIMARY);
