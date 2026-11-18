@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="topbar_height">64dp</dimen>
-    <dimen name="tabbar_height">64dp</dimen>
+    <dimen name="tabbar_height">48dp</dimen>
     <dimen name="text_large_title">30sp</dimen>
     <dimen name="icon_btn">56dp</dimen>
     <dimen name="row_height">72dp</dimen>
@@ -30,6 +30,6 @@
     <dimen name="eq_band_height">180dp</dimen>
     <dimen name="eq_chip_height">48dp</dimen>
 
-    <dimen name="n_tabbar_height">56dp</dimen>
+    <dimen name="n_tabbar_height">42dp</dimen>
     <dimen name="n_text_tab">12sp</dimen>
 </resources>

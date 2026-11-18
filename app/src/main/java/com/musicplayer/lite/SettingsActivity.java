@@ -39,6 +39,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         super.onCreate(state);
         setContentView(Design.isNew(this) ? R.layout.activity_settings_new : R.layout.activity_settings);
         prepareWindow();
+        restoreScroll();
         prefs = Prefs.get(this);
         library = Library.get(this);
         updater = Updater.get(this);
@@ -109,7 +110,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             if (chosen == prefs.design()) return;
             g.setOnCheckedChangeListener(null);   // the screen is rebuilt; keep the new choice as shown
             prefs.setDesign(chosen);
-            recreate();
+            restartSoft();
         });
         final RadioGroup player = findViewById(R.id.player_design_group);
         player.check(prefs.playerDesign() == Design.NEW ? R.id.player_design_new : R.id.player_design_classic);
@@ -118,7 +119,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             if (chosen == prefs.playerDesign()) return;
             g.setOnCheckedChangeListener(null);
             prefs.setPlayerDesign(chosen);
-            recreate();
+            restartSoft();
         });
     }
 
@@ -134,7 +135,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                     : id == R.id.theme_dark ? Appearance.DARK : Appearance.FOLLOW_DEVICE;
             if (chosen != prefs.themeMode()) {
                 prefs.setThemeMode(chosen);
-                recreate();
+                restartSoft();
             }
         });
 
@@ -149,7 +150,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
             glass.setChecked(prefs.glass());
             glass.setOnCheckedChangeListener((b, on) -> {
                 prefs.setGlass(on);
-                recreate();
+                restartSoft();
             });
             if (Design.isNew(this)) {
                 glass.setOnCheckedChangeListener(null);
@@ -187,7 +188,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
                 if (ids[i] == id && i != prefs.glassClarity()) {
                     group.setOnCheckedChangeListener(null);
                     prefs.setGlassClarity(i);
-                    recreate();   // every panel is drawn again with the new transparency
+                    restartSoft();   // every panel is drawn again with the new transparency
                 }
             }
         });
@@ -264,7 +265,7 @@ public class SettingsActivity extends BoundActivity implements Updater.Listener 
         group.setOnCheckedChangeListener(null);
         group.check(idForBackground(background));
         prefs.setGlassBackground(background);
-        recreate();
+        restartSoft();
     }
 
     private void pickPicture() {

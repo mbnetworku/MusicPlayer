@@ -79,11 +79,47 @@ abstract class BoundActivity extends Activity implements PlaybackService.Listene
         super.onCreate(state);
     }
 
+    /**
+     * Draws the screen again with a new look. Unlike recreate() this fades from the old screen to the new
+     * one instead of flashing; the scroll position of a ScrollView is kept.
+     */
+    protected void restartSoft() {
+        final android.content.Intent again = new android.content.Intent(getIntent());
+        final View sv = findScroll(getWindow().getDecorView());
+        if (sv != null) again.putExtra(EXTRA_SCROLL_Y, sv.getScrollY());
+        again.addFlags(android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        finish();
+        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        startActivity(again);
+        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+    }
+
+    static final String EXTRA_SCROLL_Y = "scrollY";
+
+    private static View findScroll(View v) {
+        if (v instanceof android.widget.ScrollView) return v;
+        if (v instanceof android.view.ViewGroup) {
+            final android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                final View r = findScroll(g.getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    /** After a soft restart: put a ScrollView back where it was. */
+    protected void restoreScroll() {
+        final int y = getIntent().getIntExtra(EXTRA_SCROLL_Y, 0);
+        final View sv = findScroll(getWindow().getDecorView());
+        if (y > 0 && sv != null) sv.post(() -> sv.scrollTo(0, y));
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         // The look was changed in Settings while this screen waited in the background.
-        if (Appearance.signature(this) != look) recreate();
+        if (Appearance.signature(this) != look) restartSoft();
         if (backdrop != null && coverBackdrop) backdrop.setDrifting(true);   // the ambient colours move while the screen is in use
     }
 

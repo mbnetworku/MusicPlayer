@@ -307,6 +307,7 @@ public class LibraryActivity extends BoundActivity
         Track t = service.currentTrack();
         adapter.setCurrentTrack(t == null ? -1 : t.id);
         adapter.setPlaying(service.isPlaying());
+        scrollToPlayingOnce();
         eqBars.setPlaying(service.isPlaying());
         if (mini != null) mini.refresh();
         if (panel != null) panel.refresh();
@@ -458,6 +459,25 @@ public class LibraryActivity extends BoundActivity
         updateSubtitle(shown);
         updateEmpty(searching, shown, rows.isEmpty());
         if (service != null) adapter.setCurrentTrack(currentId());
+        scrollToPlayingOnce();
+    }
+
+    private boolean scrolledToPlaying;
+
+    /** When the app is opened, the list starts at the song that was playing, not at the top. */
+    private void scrollToPlayingOnce() {
+        if (scrolledToPlaying || service == null || !library.isLoaded() || adapter.getCount() == 0) return;
+        final long id = currentId();
+        if (id < 0) return;
+        scrolledToPlaying = true;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            final RowAdapter.Row r = adapter.getItem(i);
+            if (r.type == RowAdapter.TRACK && r.track.id == id) {
+                final int at = i;
+                list.post(() -> list.setSelectionFromTop(Math.max(0, at - 1), 0));
+                return;
+            }
+        }
     }
 
     private long currentId() {

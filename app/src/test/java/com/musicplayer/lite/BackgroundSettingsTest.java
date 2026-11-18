@@ -72,7 +72,9 @@ public class BackgroundSettingsTest {
         ActivityController<SettingsActivity> c = open();
         ((RadioGroup) c.get().findViewById(R.id.bg_group)).check(R.id.bg_cover);
         assertEquals(Appearance.BG_COVER, prefs.glassBackground());
-        assertTrue("the screen rebuilds itself to show it", c.get().isChangingConfigurations() || !c.get().isFinishing());
+        assertTrue("the screen rebuilds itself to show it", c.get().isFinishing());
+        android.content.Intent next = org.robolectric.Shadows.shadowOf(c.get()).getNextStartedActivity();
+        assertEquals(SettingsActivity.class.getName(), next.getComponent().getClassName());
         c.pause().stop().destroy();
     }
 
