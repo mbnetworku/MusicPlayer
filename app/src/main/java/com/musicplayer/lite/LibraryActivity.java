@@ -19,7 +19,9 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -197,14 +199,17 @@ public class LibraryActivity extends BoundActivity
             }
         });
 
-        if (state != null) {
-            tab = skipHiddenTab(state.getInt(STATE_TAB, 0));
-            restoreFolder = state.getString(STATE_FOLDER);
-            restoreGroup = state.getString(STATE_GROUP);
-            query = state.getString(STATE_QUERY, "");
+        final Bundle kept = restartState(state);
+        if (kept != null) {
+            tab = skipHiddenTab(Fmt.clamp(kept.getInt(STATE_TAB, 0), 0, tabViews.length - 1));
+            restoreFolder = kept.getString(STATE_FOLDER);
+            restoreGroup = kept.getString(STATE_GROUP);
+            query = kept.getString(STATE_QUERY, "");
             if (!query.isEmpty()) {
                 searchBar.setVisibility(View.VISIBLE);
+                if (searchInput != null && searchInput.getText().length() == 0) searchInput.setText(query);
             }
+            scrolledToPlaying = true;   // the screen comes back where the user was, not at the playing song
         } else {
             tab = skipHiddenTab(Fmt.clamp(prefs.lastTab(), 0, tabViews.length - 1));
         }
@@ -284,6 +289,11 @@ public class LibraryActivity extends BoundActivity
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        saveForRestart(out);
+    }
+
+    @Override
+    protected void saveForRestart(Bundle out) {
         out.putInt(STATE_TAB, tab);
         out.putString(STATE_QUERY, query);
         if (folder != null) out.putString(STATE_FOLDER, folder.path);
@@ -304,8 +314,7 @@ public class LibraryActivity extends BoundActivity
     @Override
     protected void onPlaybackUpdated() {
         if (service == null) return;
-        Track t = service.currentTrack();
-        adapter.setCurrentTrack(t == null ? -1 : t.id);
+        adapter.setCurrentTrack(currentId());
         adapter.setPlaying(service.isPlaying());
         scrollToPlayingOnce();
         eqBars.setPlaying(service.isPlaying());
@@ -428,6 +437,8 @@ public class LibraryActivity extends BoundActivity
             default: {
                 final List<Track> all = sorted(library.songs());
                 List<Track> src = searching ? searchResults(all) : all;
+                final Map<Track, Integer> numbers = new IdentityHashMap<>();
+                if (searching) for (int i = 0; i < all.size(); i++) numbers.put(all.get(i), i + 1);
                 context = src;
                 final boolean letters = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse();
                 if (!searching && !src.isEmpty()) {
@@ -443,7 +454,10 @@ public class LibraryActivity extends BoundActivity
                         }
                     }
                     final RowAdapter.Row row = RowAdapter.Row.track(src.get(i), RowAdapter.SUB_ARTIST_ALBUM, i);
-                    if (searching) row.number = all.indexOf(src.get(i)) + 1;   // its number in the Songs list
+                    if (searching) {   // its number in the Songs list
+                        final Integer n = numbers.get(src.get(i));
+                        if (n != null) row.number = n;
+                    }
                     rows.add(row);
                 }
                 indexed = !searching && prefs.sortKey() == SortOrder.TITLE && !prefs.sortReverse();
@@ -480,9 +494,22 @@ public class LibraryActivity extends BoundActivity
         }
     }
 
+    /**
+     * The id of the row that stands for the playing song. The Songs list shows a song once, so the row that
+     * plays can be another row of the same song (from another folder, or the second row of a USB drive that
+     * was mounted again): then the row of the same song in the list is the one that is marked.
+     */
     private long currentId() {
-        Track t = service == null ? null : service.currentTrack();
-        return t == null ? -1 : t.id;
+        final Track t = service == null ? null : service.currentTrack();
+        if (t == null) return -1;
+        Track same = null;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            final RowAdapter.Row r = adapter.getItem(i);
+            if (r.type != RowAdapter.TRACK) continue;
+            if (r.track.id == t.id) return t.id;
+            if (same == null && Library.sameSong(r.track, t)) same = r.track;
+        }
+        return same != null ? same.id : t.id;
     }
 
     private void addFolderRows(List<RowAdapter.Row> rows) {

@@ -55,7 +55,7 @@ final class Library {
     private static final class Snapshot {
         List<Track> tracks = Collections.emptyList();
         List<Track> songs = Collections.emptyList();
-        final Map<String, List<Track>> twins = new HashMap<>();
+        Map<String, List<Track>> twins = new HashMap<>();
         Map<Long, Track> byId = Collections.emptyMap();
         Map<String, Track> byPath = Collections.emptyMap();
         List<Group> albums = Collections.emptyList();
@@ -237,6 +237,12 @@ final class Library {
                 RELOADS.incrementAndGet();
                 final boolean same = loaded && sameTracks(data.tracks, s.tracks);
                 if (!same) data = s;
+                else {
+                    // The list is the same, but a second row of a song may have come or gone (a USB drive
+                    // mounted again). The player needs those rows to find one that opens.
+                    data.twins = s.twins;
+                    data.byId = s.byId;
+                }
                 loaded = true;
                 loading = false;
                 if (!same) ArtLoader.get(app).forgetMisses();
@@ -344,6 +350,11 @@ final class Library {
             byId.put(t.id, t);
             byPath.put(t.path(), t);
         }
+        // A second row of the same file can be playing (see twinsOf): it must be found again by its id,
+        // for example when the saved queue is restored after the app was closed.
+        for (Track t : extras) {
+            if (!byId.containsKey(t.id)) byId.put(t.id, t);
+        }
 
         s.tracks = Collections.unmodifiableList(out);
         s.songs = Collections.unmodifiableList(withoutRepeats(out));
@@ -391,6 +402,11 @@ final class Library {
 
     void markPlayable(long id) {
         unplayable.remove(id);
+    }
+
+    /** The two rows are the same song: same title, artist, album and length (to the second). */
+    static boolean sameSong(Track a, Track b) {
+        return a == b || (a != null && b != null && mediaKey(a).equals(mediaKey(b)));
     }
 
     /** Same title, artist, album and length (to the second) is one song, whatever the folder. */
