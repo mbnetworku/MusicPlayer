@@ -103,6 +103,7 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         final View more;
         final TextView title;
         final TextView sub;
+        final TextView number;
 
         ItemHolder(View v) {
             art = v.findViewById(R.id.row_art);
@@ -111,6 +112,7 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
             more = v.findViewById(R.id.row_more);
             title = v.findViewById(R.id.row_title);
             sub = v.findViewById(R.id.row_sub);
+            number = v.findViewById(R.id.row_number);
         }
     }
 
@@ -139,6 +141,7 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
     private final int artPx;
     private final int accent;
     private final int primary;
+    private final int secondary;
     private final ColorStateList accentTint;
     private final ColorStateList primaryTint;
     private final boolean newDesign;
@@ -165,6 +168,7 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         this.artPx = context.getResources().getDimensionPixelSize(R.dimen.row_art);
         this.accent = Design.accent(context);
         this.primary = context.getColor(R.color.text_primary);
+        this.secondary = context.getColor(R.color.text_secondary);
         this.accentTint = ColorStateList.valueOf(accent);
         this.primaryTint = ColorStateList.valueOf(primary);
         this.newDesign = Design.isNew(context);
@@ -289,6 +293,12 @@ final class RowAdapter extends BaseAdapter implements SectionIndexer {
         final boolean current = isCurrent(r);
         h.title.setText(r.title);
         h.title.setTextColor(current ? accent : primary);
+        // The song's place in the list: 1, 2, 3 ... The playing one is in the accent colour.
+        h.number.setVisibility(r.type == TRACK ? View.VISIBLE : View.GONE);
+        if (r.type == TRACK) {
+            h.number.setText(String.valueOf(r.index + 1));
+            h.number.setTextColor(current ? accent : secondary);
+        }
 
         final String sub = r.type == TRACK ? trackSubtitle(r) : r.sub;
         h.sub.setText(sub);

@@ -281,6 +281,7 @@ final class Library {
             final int iRel = sdk >= 29 ? c.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH) : -1;
             final int iVol = sdk >= 29 ? c.getColumnIndexOrThrow(MediaStore.Audio.Media.VOLUME_NAME) : -1;
 
+            final Set<String> seen = new HashSet<>();
             while (c.moveToNext()) {
                 String path = c.getString(iData);
                 String dir;
@@ -294,6 +295,8 @@ final class Library {
                     dir = fallbackDir(iRel >= 0 ? c.getString(iRel) : null, iVol >= 0 ? c.getString(iVol) : null);
                     file = name == null ? "" : name;
                 }
+                // The same file can be listed twice (for example a USB drive shown under two paths).
+                if (!seen.add(sameFileKey(dir, file, c.getInt(iDuration)))) continue;
                 String title = c.getString(iTitle);
                 if (title == null || title.trim().isEmpty()) title = stripExtension(file);
                 out.add(new Track(
@@ -335,6 +338,21 @@ final class Library {
         s.root = FolderTree.build(out);
         s.folders = FolderTree.countFolders(s.root);
         return s;
+    }
+
+    /**
+     * A key that is the same for one file seen through two mount points: /storage/ABCD-1234/x,
+     * /mnt/media_rw/ABCD-1234/x and /mnt/usb/ABCD-1234/x all become "ABCD-1234/x".
+     */
+    static String sameFileKey(String dir, String file, int durationMs) {
+        String d = dir == null ? "" : dir;
+        for (String prefix : new String[]{"/mnt/media_rw/", "/storage/", "/mnt/usb/", "/mnt/"}) {
+            if (d.startsWith(prefix)) {
+                d = d.substring(prefix.length());
+                break;
+            }
+        }
+        return d + "/" + file + "#" + durationMs;
     }
 
     private List<Group> buildAlbums(List<Track> tracks, Collator coll) {

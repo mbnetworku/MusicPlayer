@@ -4,6 +4,14 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.1.0] - 2026-11-18
+
+- Changed: the Material look is removed. The app looks as it did in version 1.26.0: the Classic and New looks, with the Design choice in Settings. The icons are the same as before.
+- Changed: the two looks are now called "Simple look" and "Glass look" in Settings.
+- New: every song in the list has its number (1, 2, 3 ...). The song that is playing has its number in the blue colour.
+- Fixed: the same song shown twice. A file that the radio lists under two USB paths is now shown once.
+- Kept: the sleep timer from 1.26.0.
+
 ## [1.26.0] - 2026-11-15
 
 - New: a sleep timer. The music stops by itself after 15, 30, 45 or 60 minutes, or at the end of the song that is playing. It gets quieter over the last few seconds, then pauses. Good for falling asleep with music.

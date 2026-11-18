@@ -10,6 +10,18 @@
     android:paddingStart="@dimen/gutter"
     android:paddingEnd="4dp">
 
+    <TextView
+        android:id="@+id/row_number"
+        android:layout_width="34dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
     <FrameLayout
         android:layout_width="@dimen/row_art"
         android:layout_height="@dimen/row_art">

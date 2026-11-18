@@ -56,6 +56,7 @@ public class PermissionsTest {
     @Test
     public void musicAccessIsAskedForDirectlyWithoutAPopUpOfOurOwn() {
         Activity a = Robolectric.buildActivity(SettingsActivity.class).create().start().resume().visible().get();
+        org.robolectric.shadows.ShadowDialog.reset();   // a pop-up left over from an earlier test
         Permissions.askForMusic(a, 7);
         assertEquals("Android's own question comes straight away", Manifest.permission.READ_MEDIA_AUDIO,
                 shadowOf(a).getLastRequestedPermission().requestedPermissions[0]);
