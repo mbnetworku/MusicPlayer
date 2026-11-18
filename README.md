@@ -137,7 +137,7 @@ Versions 1.0.0 to 1.7.0 were test builds signed with a different key. They are o
 * **The equalizer moves.** Moving bars on the song that plays, in four designs (or none at all), and the equalizer of your phone is one tap away.
 * **Your phone vibrates with the bass.** An option, off until you turn it on.
 * **It updates itself.** A pop-up tells you when a new version is out.
-* **It is tiny.** About 187 KB, plain Java, no libraries, no ads, no account.
+* **It is tiny.** Small, written in Kotlin, no outside libraries, no ads, no account.
 
 ## Screenshots
 
@@ -317,7 +317,7 @@ Ideas for later: playlists, gapless playback, Android Auto browsing, delta updat
 * [CHANGELOG.md](CHANGELOG.md): what changed in each version.
 * **Releasing:** raise the version in `app/build.gradle`, add an entry to `CHANGELOG.md` and push to `main`. The workflow *Publish release* builds, tests, signs (with the key in the repository secrets) and publishes the release by itself.
 * The `tools` folder has two Windows helpers: `Setup-Signing-Key.bat` makes a private signing key and adds it to GitHub, and `Publish-Signed-Update.bat` starts a release by hand.
-* The app is plain Java on Android framework APIs only (no libraries), which is why it is so small.
+* The app is written in Kotlin on Android framework APIs only (no outside libraries besides the Kotlin standard library), which is why it is so small.
 
 ## Credits
 

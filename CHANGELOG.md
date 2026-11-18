@@ -4,6 +4,11 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.4.0] - 2026-11-18
+
+- Changed: the whole app is now written in Kotlin instead of Java. It looks and works the same as before.
+- Changed: all the app's checks (tests) are written in Kotlin too.
+
 ## [3.3.1] - 2026-11-18
 
 - Fixed: after a look was changed in Settings, the library went back to the first tab and lost the open folder, album or search. It now comes back where you were.
