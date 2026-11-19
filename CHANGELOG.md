@@ -4,6 +4,12 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.4.2] - 2026-11-19
+
+- Fixed: the volume slider on the player did not always follow the car's own volume (the knob or the steering wheel buttons). It now moves by itself when the volume changes anywhere.
+- Fixed: the volume slider often needed several tries before it moved. It is bigger and easier to grab, a touch just above or below the line works too, and it no longer jumps back while you drag it.
+- New: tap the small speaker at either end of the volume slider to turn the volume one step down or up.
+
 ## [3.4.1] - 2026-11-19
 
 - Fixed: on car screens the names under the bottom buttons (Songs, Folders, Albums, Favorites) were cut off. The bar now grows to fit the icon and the whole name, also with larger text.

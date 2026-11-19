@@ -5,8 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.ColorStateList
+import android.database.ContentObserver
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -51,9 +56,29 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
 
     private var volume: SeekBar? = null
     private var audio: AudioManager? = null
+
+    /** True while a finger is on the volume slider: the slider then follows the finger only. */
+    private var volumeDragging = false
+    private var listeningForVolume = false
+    private val volumeHandler = Handler(Looper.getMainLooper())
     private val volumeReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
             syncVolume()
+        }
+    }
+
+    /** Some car stereos change the volume without the broadcast; the system setting still changes. */
+    private val volumeObserver = object : ContentObserver(volumeHandler) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            syncVolume()
+        }
+    }
+
+    /** The last safety net: look at the volume now and then while the slider is on screen. */
+    private val volumePoll = object : Runnable {
+        override fun run() {
+            syncVolume()
+            volumeHandler.postDelayed(this, VOLUME_POLL_MS)
         }
     }
 
@@ -346,51 +371,140 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         syncVolume()
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                try {
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0)
-                } catch (ignored: SecurityException) {
-                    // Do Not Disturb can refuse a change; the slider then goes back on the next sync.
-                }
+                if (fromUser) setMusicVolume(progress)
             }
 
-            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStartTrackingTouch(bar: SeekBar) {
+                volumeDragging = true
+            }
 
             override fun onStopTrackingTouch(bar: SeekBar) {
+                volumeDragging = false
+                setMusicVolume(bar.progress)
                 syncVolume()
             }
         })
+        bindVolumeRow(row, slider)
     }
 
-    /** The slider shows the phone's music volume, also after the volume buttons were pressed. */
+    /**
+     * The whole volume row takes the finger, not only the thin line: a touch above or below the
+     * line drags it too, and a tap on the small speaker at either end turns the volume one step
+     * down or up. On a car screen the line alone is hard to hit while driving.
+     */
+    private fun bindVolumeRow(row: View, slider: SeekBar) {
+        var mode = 0   // 0: nothing, 2: dragging the slider, -1 / +1: a tap on the speaker at that end
+        row.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    mode = when {
+                        e.x < slider.left -> -1
+                        e.x > slider.right -> 1
+                        forwardToSlider(slider, e) -> 2
+                        else -> 0
+                    }
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (mode == 2) forwardToSlider(slider, e)
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    when (mode) {
+                        2 -> forwardToSlider(slider, e)
+                        -1, 1 -> {
+                            Haptics.tap(row)
+                            val now = slider.progress + mode
+                            slider.progress = now.coerceIn(0, slider.max)
+                            setMusicVolume(slider.progress)
+                        }
+                    }
+                    mode = 0
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    if (mode == 2) forwardToSlider(slider, e)
+                    mode = 0
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    /** Hands a touch on the row to the slider, at the same left-right place and on its middle line. */
+    private fun forwardToSlider(slider: SeekBar, e: MotionEvent): Boolean {
+        val copy = MotionEvent.obtain(e)
+        copy.setLocation(e.x - slider.left, slider.height / 2f)
+        val taken = slider.dispatchTouchEvent(copy)
+        copy.recycle()
+        return taken
+    }
+
+    private fun setMusicVolume(level: Int) {
+        val am = audio ?: return
+        try {
+            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != level) {
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+            }
+        } catch (ignored: SecurityException) {
+            // Do Not Disturb can refuse a change; the slider then goes back on the next sync.
+        }
+    }
+
+    /**
+     * The slider shows the music volume, also after the volume buttons, a car's knob or the
+     * steering wheel changed it. While a finger is on the slider it is left alone, so that a late
+     * report of an older volume does not pull it away from the finger.
+     */
     fun syncVolume() {
         val v = volume ?: return
         val a = audio ?: return
-        v.progress = a.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (volumeDragging) return
+        val max = maxOf(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+        if (v.max != max) v.max = max
+        val now = a.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (v.progress != now) v.progress = now
     }
 
     private fun listenForVolume() {
-        if (volume == null) return
+        if (volume == null || listeningForVolume) return
+        listeningForVolume = true
         val filter = IntentFilter("android.media.VOLUME_CHANGED_ACTION")
+        filter.addAction("android.media.STREAM_MUTE_CHANGED_ACTION")
         if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(volumeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            context.registerReceiver(volumeReceiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             context.registerReceiver(volumeReceiver, filter)
         }
+        try {
+            context.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, volumeObserver)
+        } catch (ignored: SecurityException) {
+            // The poll below still keeps the slider right.
+        }
+        volumeHandler.removeCallbacks(volumePoll)
+        volumeHandler.postDelayed(volumePoll, VOLUME_POLL_MS)
         syncVolume()
     }
 
     private fun stopListeningForVolume() {
-        if (volume == null) return
+        if (!listeningForVolume) return
+        listeningForVolume = false
+        volumeDragging = false
+        volumeHandler.removeCallbacks(volumePoll)
         try {
             context.unregisterReceiver(volumeReceiver)
         } catch (ignored: IllegalArgumentException) {
             // Never registered.
         }
+        context.contentResolver.unregisterContentObserver(volumeObserver)
     }
 
     private companion object {
         const val ART_PX = 640
+
+        /** How often the volume slider looks at the volume by itself, in milliseconds. */
+        const val VOLUME_POLL_MS = 1000L
 
         /** A little bounce for the heart when a song becomes a favorite. */
         fun pop(v: View) {
