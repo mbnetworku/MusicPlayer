@@ -37,6 +37,27 @@ class FolderTreeTest {
     }
 
     @Test
+    fun twoUsbDrivesGetANumberEach() {
+        // A car stereo with two USB drives showed "USB drive" twice.
+        val root = FolderTree.build(
+            listOf(
+                at("/storage/emulated/0/Music/a.mp3"),
+                at("/storage/usb0/b.mp3"),
+                at("/storage/usb0/c.mp3"),
+                at("/storage/usb1/d.mp3"),
+            ),
+        )
+        val labels = FolderTree.entries(FolderTree.visibleRoot(root)).map { it.label }
+        assertEquals(listOf("Internal storage › Music", "USB drive 1", "USB drive 2"), labels)
+    }
+
+    @Test
+    fun differentNamesGetNoNumber() {
+        val labels = FolderTree.entries(FolderTree.visibleRoot(phone())).map { it.label }
+        assertTrue(labels.none { it.endsWith(" 1") })
+    }
+
+    @Test
     fun breadcrumbStartsAtTheVolume() {
         val root = phone()
         assertEquals(

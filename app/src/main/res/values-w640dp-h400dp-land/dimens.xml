@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="topbar_height">64dp</dimen>
+    <!-- Car head units and tablets in landscape. Kept compact so more of the list fits on the
+         short, wide screen; buttons stay at least 40dp tall for a finger. -->
+    <dimen name="topbar_height">52dp</dimen>
     <dimen name="tabbar_height">48dp</dimen>
-    <dimen name="text_large_title">30sp</dimen>
-    <dimen name="icon_btn">56dp</dimen>
-    <dimen name="row_height">72dp</dimen>
-    <dimen name="row_art">52dp</dimen>
-    <dimen name="pill_height">52dp</dimen>
+    <dimen name="text_large_title">24sp</dimen>
+    <dimen name="icon_btn">48dp</dimen>
+    <dimen name="row_height">58dp</dimen>
+    <dimen name="row_art">42dp</dimen>
+    <dimen name="pill_height">40dp</dimen>
 
     <dimen name="text_top_title">24sp</dimen>
     <dimen name="text_top_subtitle">13sp</dimen>
     <dimen name="text_tab">13sp</dimen>
-    <dimen name="text_row_title">18sp</dimen>
-    <dimen name="text_row_sub">14sp</dimen>
+    <dimen name="text_row_title">16sp</dimen>
+    <dimen name="text_row_sub">13sp</dimen>
     <dimen name="text_np_title">26sp</dimen>
     <dimen name="text_np_artist">17sp</dimen>
 
