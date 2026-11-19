@@ -15,7 +15,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 <a href="https://github.com/mbnetworku/MusicPlayer/releases/latest"><img src="https://img.shields.io/github/v/release/mbnetworku/MusicPlayer?label=version&color=E5202B&style=for-the-badge" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 and newer">
-<img src="https://img.shields.io/badge/APK-228%20KB-555555?style=for-the-badge" alt="APK size 228 KB">
+<img src="https://img.shields.io/badge/APK-229%20KB-555555?style=for-the-badge" alt="APK size 229 KB">
 <a href="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml"><img src="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml/badge.svg" alt="Build status" height="28"></a>
 
 <br><br>
@@ -28,8 +28,8 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.4.1**, 19 November 2026 · [what's new](#whats-new) |
-| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 228 KB · Android 8.0 or newer |
+| **Latest version** | **3.4.3**, 19 November 2026 · [what's new](#whats-new) |
+| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 229 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
 **Install it in three steps**
@@ -42,10 +42,12 @@ Good to know:
 
 * **Updates install over the old app and keep your settings.** Every version from 1.7.1 is built by GitHub and signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
-* It is a young app, checked by 419 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
+* It is a young app, checked by 424 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**3.4.3**: the volume slider on the player now follows the car's own volume (the knob or the steering wheel buttons), and one drag is enough to move it. It is bigger, a touch just above or below the line works too, and a tap on the small speaker at either end turns the volume one step down or up.
 
 **3.4.1**: on car screens the names under the bottom buttons (Songs, Folders, Albums, Favorites) are no longer cut off. The bar now grows to fit them.
 
@@ -103,7 +105,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.4.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.1)** (latest) | 2026-11-19 | The bottom buttons' names are no longer cut off on car screens. |
+| **[3.4.3](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.3)** (latest) | 2026-11-19 | The volume slider follows the car's volume and is easy to drag. |
+| [3.4.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.1) | 2026-11-19 | The bottom buttons' names are no longer cut off on car screens. |
 | [3.4.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.0) | 2026-11-19 | The app is now written in Kotlin. It works the same as before. |
 | **[3.3.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.3.1)** | 2026-11-18 | Bug fixes: same tab after a look change, second rows of USB songs, playing song marked. |
 | [3.3.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.3.0) | 2026-11-18 | Fade instead of blink, smaller car bar, list starts at the playing song. |
@@ -305,7 +308,7 @@ The app remembers your queue and position and carries on where you left off.
 
 ## Status and limits
 
-* **Checked:** 419 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* **Checked:** 424 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).
