@@ -1,6 +1,6 @@
 # Notes for Claude and other helpers
 
-This is a small Android music player (plain Java, no libraries). The owner is not a developer. They want
+This is a small Android music player (Kotlin, no libraries except the Kotlin standard library). There is no Java code any more: write new code and tests in Kotlin. The owner is not a developer. They want
 working APKs they can download from GitHub, and they want to see the version on GitHub every time the app
 changes. Talk to them in short, plain sentences.
 

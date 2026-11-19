@@ -883,7 +883,7 @@ class PlaybackService : Service() {
     }
 
     private val noisyReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
+        override fun onReceive(context: Context?, intent: Intent?) {
             if (playing) pause()
         }
     }

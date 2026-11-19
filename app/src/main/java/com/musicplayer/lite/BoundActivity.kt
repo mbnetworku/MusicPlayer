@@ -45,7 +45,7 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
     }
 
     private val connection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             if (binder !is PlaybackService.LocalBinder) return
             val s = binder.getService()
             service = s
@@ -54,7 +54,7 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
             onPlaybackChanged()
         }
 
-        override fun onServiceDisconnected(name: ComponentName) {
+        override fun onServiceDisconnected(name: ComponentName?) {
             service = null
         }
     }
@@ -74,7 +74,7 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
      * one instead of flashing; the scroll position of a ScrollView is kept.
      */
     @Suppress("DEPRECATION")
-    protected fun restartSoft() {
+    internal fun restartSoft() {
         val again = Intent(intent)
         val sv = findScroll(window.decorView)
         if (sv != null) again.putExtra(EXTRA_SCROLL_Y, sv.scrollY)
