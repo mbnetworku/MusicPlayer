@@ -126,7 +126,8 @@
     <!-- One item of the bottom tab bar: an icon above a short label (set drawableTop in the layout). -->
     <style name="Tab">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">@dimen/tabbar_height</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/tabbar_height</item>
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/bg_tab</item>
@@ -145,7 +146,8 @@
     <!-- One item of the New design's slim tab bar. -->
     <style name="TabNew">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">@dimen/n_tabbar_height</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/n_tabbar_height</item>
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/bg_tab</item>
