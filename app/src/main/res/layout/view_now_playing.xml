@@ -223,11 +223,13 @@
             android:orientation="horizontal"
             android:paddingStart="@dimen/np_side_pad"
             android:paddingEnd="@dimen/np_side_pad"
-            android:paddingBottom="10dp">
+            android:paddingBottom="4dp">
 
+            <!-- The whole row takes the finger (see NowPlayingView.bindVolumeRow): a tap on a
+                 speaker turns the volume one step down or up. -->
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_volume_low"
                 android:tint="@color/icon_dim" />
@@ -235,20 +237,20 @@
             <SeekBar
                 android:id="@+id/np_volume"
                 android:layout_width="0dp"
-                android:layout_height="32dp"
+                android:layout_height="44dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/cd_volume"
-                android:maxHeight="4dp"
-                android:minHeight="4dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:maxHeight="6dp"
+                android:minHeight="6dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:progressDrawable="@drawable/seek_progress"
                 android:splitTrack="false"
-                android:thumb="@drawable/seek_thumb" />
+                android:thumb="@drawable/seek_thumb_volume" />
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_volume_high"
                 android:tint="@color/icon_dim" />

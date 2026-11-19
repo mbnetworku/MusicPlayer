@@ -94,7 +94,7 @@ class SwipeDownToClose(private val activity: Activity) {
             val at = IntArray(2)
             v.getLocationOnScreen(at)
             if (rawX < at[0] || rawX > at[0] + v.width || rawY < at[1] || rawY > at[1] + v.height) return false
-            if (v is SeekBar) return true
+            if (v is SeekBar || v.id == R.id.np_volume_row) return true
             if (v is ViewGroup) {
                 for (i in 0 until v.childCount) {
                     if (v.getChildAt(i).visibility == View.VISIBLE && sliderAt(v.getChildAt(i), rawX, rawY)) return true
