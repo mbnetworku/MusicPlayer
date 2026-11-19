@@ -98,7 +98,27 @@ object FolderTree {
             }
             out.add(Entry(cur, label))
         }
-        return out
+        return numberSameNames(out)
+    }
+
+    /**
+     * Two drives with the same name (a car stereo with two USB drives shows "USB drive" twice)
+     * are told apart by a number: "USB drive 1" and "USB drive 2".
+     */
+    private fun numberSameNames(entries: List<Entry>): List<Entry> {
+        val counts = HashMap<String, Int>()
+        for (e in entries) counts[e.label] = (counts[e.label] ?: 0) + 1
+        if (counts.values.none { it > 1 }) return entries
+        val next = HashMap<String, Int>()
+        return entries.map { e ->
+            if ((counts[e.label] ?: 0) < 2) {
+                e
+            } else {
+                val n = (next[e.label] ?: 0) + 1
+                next[e.label] = n
+                Entry(e.node, e.label + " " + n)
+            }
+        }
     }
 
     /** "Internal storage › Music › Rock". */

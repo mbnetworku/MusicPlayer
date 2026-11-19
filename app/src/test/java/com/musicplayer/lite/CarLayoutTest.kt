@@ -51,6 +51,32 @@ class CarLayoutTest {
     }
 
     @Test
+    fun theListIsCompactOnACarScreenButStillEasyToTap() {
+        // The owner asked for smaller icons and rows on the car screen so more of the list fits.
+        val r = app.resources
+        val dp = r.displayMetrics.density
+        assertTrue("rows are short", r.getDimension(R.dimen.row_height) <= 60 * dp)
+        assertTrue("the folder and cover pictures are small", r.getDimension(R.dimen.row_art) <= 44 * dp)
+        assertTrue("Play all and Shuffle are slim", r.getDimension(R.dimen.pill_height) <= 40 * dp)
+        assertTrue("the title bar is slim", r.getDimension(R.dimen.topbar_height) <= 52 * dp)
+        assertTrue("buttons stay big enough for a finger", r.getDimension(R.dimen.pill_height) >= 40 * dp)
+        assertTrue(r.getDimension(R.dimen.icon_btn) >= 48 * dp)
+        assertTrue(r.getDimension(R.dimen.row_height) >= 48 * dp)
+    }
+
+    @Test
+    fun theFoldersTabCountsEveryFileLikeItsList() {
+        val c = openLibrary()
+        val a = c.get()
+        a.findViewById<View>(R.id.tab_folders).performClick()
+        TestMedia.idle()
+        val files = Library.get(app).tracks().size
+        val sub = a.findViewById<TextView>(R.id.subtitle).text.toString()
+        assertTrue(sub, sub.startsWith("$files songs"))
+        c.pause().stop().destroy()
+    }
+
+    @Test
     fun thePlayerSitsNextToTheListWithTheHeartAndTheBars() {
         val c = openLibrary()
         val a = c.get()

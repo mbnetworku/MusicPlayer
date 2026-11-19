@@ -4,6 +4,12 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.4.2] - 2026-11-19
+
+- Changed: on car screens the lists are more compact. Rows, folder pictures, the Play all and Shuffle buttons and the title are smaller, so more fits on the screen.
+- Fixed: two USB drives both showed as "USB drive". They are now "USB drive 1" and "USB drive 2".
+- Fixed: on the Folders tab the number of songs at the top now matches the list. It counts every file, also a song saved in two places.
+
 ## [3.4.1] - 2026-11-19
 
 - Fixed: on car screens the names under the bottom buttons (Songs, Folders, Albums, Favorites) were cut off. The bar now grows to fit the icon and the whole name, also with larger text.

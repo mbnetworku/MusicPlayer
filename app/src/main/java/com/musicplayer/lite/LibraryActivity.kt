@@ -552,7 +552,9 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             subtitle.text = ""   // the header row above the list says how many songs there are
             return
         }
-        val songs = library.songs().size
+        // The Folders tab lists every file, so it counts every file: a song kept on two drives
+        // counts twice there, as it does in the "All folders" line under the title.
+        val songs = if (shown == TAB_FOLDERS) library.tracks().size else library.songs().size
         if (songs == 0) {
             subtitle.text = ""
             return
