@@ -4,6 +4,10 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.4.1] - 2026-11-19
+
+- Fixed: on car screens the names under the bottom buttons (Songs, Folders, Albums, Favorites) were cut off. The bar now grows to fit the icon and the whole name, also with larger text.
+
 ## [3.4.0] - 2026-11-18
 
 - Changed: the whole app is now written in Kotlin instead of Java. It looks and works the same as before.
