@@ -98,4 +98,4 @@ Use the same password for the store and the key: the default PKCS #12 key store 
 | `Updater`, `Release`, `ReleaseApi` | The update state machine (check, download, verify, install), GitHub release parsing, and the HTTPS download with a checksum. |
 | `ApkVerifier`, `UpdateInstaller`, `InstallReceiver` | Checks the downloaded file (package, version, signing key) and hands it to Android's `PackageInstaller`. |
 
-Only Android framework APIs are used, and the app is written in Java. That is why the APK is so small.
+Only Android framework APIs are used, and the app is written in Kotlin (its only library is the Kotlin standard library, which the release build shrinks). That is why the APK is so small. Write new code and tests in Kotlin.
