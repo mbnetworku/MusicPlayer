@@ -14,17 +14,19 @@
     <dimen name="text_tab">11sp</dimen>
     <dimen name="text_row_title">13sp</dimen>
     <dimen name="text_row_sub">11sp</dimen>
-    <dimen name="text_np_title">26sp</dimen>
-    <dimen name="text_np_artist">17sp</dimen>
 
-    <dimen name="np_art_pad">20dp</dimen>
-    <dimen name="np_bars_height">130dp</dimen>
-    <dimen name="ctl_small">64dp</dimen>
-    <dimen name="ctl_mid">80dp</dimen>
-    <dimen name="ctl_big">76dp</dimen>
-    <dimen name="ctl_small_pad">18dp</dimen>
-    <dimen name="ctl_mid_pad">16dp</dimen>
-    <dimen name="ctl_big_pad">16dp</dimen>
+    <!-- The player on a small car screen; a bigger one has its own sizes in values-w840dp-h480dp-land. -->
+    <dimen name="text_np_title">19sp</dimen>
+    <dimen name="text_np_artist">14sp</dimen>
+    <dimen name="np_side_pad">14dp</dimen>
+    <dimen name="np_art_pad">8dp</dimen>
+    <dimen name="np_bars_height">90dp</dimen>
+    <dimen name="ctl_small">52dp</dimen>
+    <dimen name="ctl_mid">52dp</dimen>
+    <dimen name="ctl_big">60dp</dimen>
+    <dimen name="ctl_small_pad">7dp</dimen>
+    <dimen name="ctl_mid_pad">4dp</dimen>
+    <dimen name="ctl_big_pad">12dp</dimen>
 
     <dimen name="eq_curve_height">60dp</dimen>
     <dimen name="eq_bars_height">44dp</dimen>
@@ -40,4 +42,9 @@
     <dimen name="sheet_text">13sp</dimen>
     <dimen name="sheet_cancel">34dp</dimen>
     <dimen name="sheet_row">36dp</dimen>
+    <dimen name="title_start">62dp</dimen>
+    <dimen name="title_top">-36dp</dimen>
+    <dimen name="title_bottom">12dp</dimen>
+    <dimen name="choice_width">420dp</dimen>
+    <dimen name="tiles_width">560dp</dimen>
 </resources>

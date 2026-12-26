@@ -188,9 +188,16 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
 
     override fun getItemViewType(position: Int): Int = rows[position].type
 
+    /**
+     * While true, a TV remote can choose the title block, to get to its Play all and Shuffle buttons.
+     * A list takes the remote away from a button in any row that is not the chosen one.
+     */
+    var titleCanBeChosen = false
+
     override fun isEnabled(position: Int): Boolean {
-        val type = rows[position].type
-        return type != HEADER && type != SECTION
+        val row = rows[position]
+        if (row.type == HEADER) return titleCanBeChosen && row.actions
+        return row.type != SECTION
     }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {

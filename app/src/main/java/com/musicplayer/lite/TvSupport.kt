@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.database.DataSetObserver
 import android.graphics.drawable.Drawable
+import android.text.TextPaint
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -12,6 +14,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.widget.AdapterView
+import android.widget.EditText
 import android.widget.ListView
 import android.widget.ScrollView
 import android.widget.TextView
@@ -42,7 +45,7 @@ object TvSupport {
             if (now is ListView) {
                 // Other lists (the queue, for one) mark their selected row the same way.
                 now.selector = now.context.getDrawable(R.drawable.glass_pill_states)!!
-            } else if (now != null && now !is ScrollView) {   // a scrolling box is no choice of its own
+            } else if (now != null && now !is ScrollView && now !is EditText) {   // no choice of its own, or has a cursor
                 marked = now
                 before = now.foreground
                 now.foreground = now.context.getDrawable(R.drawable.glass_pill_focus)
@@ -59,21 +62,12 @@ object TvSupport {
         if (!isTv(list.context)) return
         // Lit only while the list itself has the remote.
         list.selector = list.context.getDrawable(R.drawable.glass_pill_states)!!
-        list.itemsCanFocus = false
+        chooseTitle(list, false)
         list.setOnKeyListener { _, code, event ->
             val down = event.action == KeyEvent.ACTION_DOWN
-            val focused = list.findFocus()
-            val onButton = focused != null && focused !== list   // Play all or Shuffle
             when {
-                // Down from the two buttons goes to the first song under them.
-                onButton && code == KeyEvent.KEYCODE_DPAD_DOWN -> {
-                    if (down) toSongs(list)
-                    true
-                }
-                // Left and right move between the two buttons.
-                onButton -> false
                 // Up from the first song goes to the two buttons.
-                code == KeyEvent.KEYCODE_DPAD_UP && isFirstSong(list) -> {
+                code == KeyEvent.KEYCODE_DPAD_UP && isFirstSong(list) && hasButtons(list) -> {
                     if (down) toButtons(list)
                     true
                 }
@@ -125,6 +119,8 @@ object TvSupport {
         list.adapter?.registerDataSetObserver(object : DataSetObserver() {
             override fun onChanged() {
                 list.post {
+                    if (list.hasFocus() && !list.isFocused) return@post   // Play all or Shuffle has the remote
+                    chooseTitle(list, false)
                     val adapter = list.adapter
                     val at = list.selectedItemPosition
                     if (list.isInTouchMode || at < 0 || at >= adapter.count || adapter.isEnabled(at)) return@post
@@ -146,33 +142,51 @@ object TvSupport {
 
     /** Selects the first song that is on the screen and gives the list the remote. */
     private fun toSongs(list: ListView) {
+        chooseTitle(list, false)
         val adapter = list.adapter
         val first = (list.firstVisiblePosition until adapter.count).firstOrNull { adapter.isEnabled(it) } ?: return
-        list.findFocus()?.takeIf { it !== list }?.clearFocus()
-        list.itemsCanFocus = false
         list.requestFocus()
-        list.setSelection(first)
+        // It stays where it is on the screen, so the title block above it stays in view too.
+        list.setSelectionFromTop(first, list.getChildAt(first - list.firstVisiblePosition)?.top ?: 0)
     }
 
-    /** Scrolls to the top and gives the remote to the Play all button, where the screen has one. */
+    /** True when the list starts with a title block that has Play all and Shuffle. */
+    private fun hasButtons(list: ListView): Boolean {
+        val title = (list.adapter as? RowAdapter)?.takeIf { it.count > 0 }?.getItem(0) ?: return false
+        return title.type == RowAdapter.HEADER && title.actions
+    }
+
+    /** Scrolls to the top and gives the remote to the Play all button. */
     private fun toButtons(list: ListView) {
-        if (focusPlayAll(list)) return
+        chooseTitle(list, true)
         list.setSelection(0)
-        list.postDelayed({ focusPlayAll(list) }, 100)   // after the list has been laid out again
+        list.post {   // after the list has been laid out again, with the title block on the screen
+            val title = list.getChildAt(0) ?: return@post
+            val play = title.findViewById<View>(R.id.hdr_play) ?: return@post
+            // Down from the two buttons goes to the first song under them.
+            val down = View.OnKeyListener { _, code, event ->
+                if (code == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN) toSongs(list)
+                code == KeyEvent.KEYCODE_DPAD_DOWN
+            }
+            play.setOnKeyListener(down)
+            play.nextFocusUpId = R.id.btn_search
+            title.findViewById<View>(R.id.hdr_shuffle)?.let {
+                it.setOnKeyListener(down)
+                it.nextFocusUpId = R.id.btn_more
+            }
+            play.requestFocus()
+        }
     }
 
-    /** True if the title block is on the screen and its Play all button now has the remote. */
-    private fun focusPlayAll(list: ListView): Boolean {
-        if (list.firstVisiblePosition != 0) return false
-        val title = list.getChildAt(0) ?: return false
-        val play = title.findViewById<View>(R.id.hdr_play) ?: return false
-        if (!play.isShown) return false
-        list.itemsCanFocus = true
+    /**
+     * Opens the title block of a list to the remote, or closes it again. While it is closed the
+     * list keeps the remote to itself, so the "⋯" buttons in the rows are skipped.
+     */
+    private fun chooseTitle(list: ListView, on: Boolean) {
+        (list.adapter as? RowAdapter)?.titleCanBeChosen = on
+        list.itemsCanFocus = on
         // Turning itemsCanFocus off blocks the buttons, and turning it on again does not undo that.
-        list.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-        if (!play.requestFocus()) return false
-        if (title.top < 0) list.scrollListBy(title.top)   // show all of the title block
-        return true
+        if (on) list.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
     }
 
     /** Gives the remote to the song list as soon as the songs have been read, only the first time. */
@@ -207,23 +221,60 @@ object TvSupport {
         keepUnderTabs(tabs, glass, list)
     }
 
-    /** On a wide screen each icon sits beside its name, so the bar needs much less height. */
+    /**
+     * On a wide screen each icon sits beside its name, so the bar needs much less height. On a small
+     * car screen the icon, the gap and then the text get smaller together until every name fits.
+     */
     private fun slimTabs(tabs: ViewGroup) {
-        val gap = (8 * tabs.resources.displayMetrics.density).toInt()
+        val density = tabs.resources.displayMetrics.density
+        val names = ArrayList<TextView>()
+        val icons = ArrayList<Drawable>()
         for (i in 0 until tabs.childCount) {
             val tab = tabs.getChildAt(i) as? TextView ?: continue
             val icon = tab.compoundDrawables[1] ?: continue   // the icon above the name
-            // The padding on both sides keeps icon and name together in the middle.
             tab.setPadding(0, 0, 0, 0)
-            tab.compoundDrawablePadding = gap
-            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
             tab.gravity = Gravity.CENTER
-            tab.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                val name = v as TextView
-                val wide = name.paint.measureText(name.text.toString()) + icon.intrinsicWidth + gap
-                val side = ((name.width - wide) / 2).toInt().coerceAtLeast(0)
-                if (name.paddingLeft != side) name.post { name.setPadding(side, 0, side, 0) }
-            }
+            tab.compoundDrawablePadding = (8 * density).toInt()
+            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+            names.add(tab)
+            icons.add(icon)
+        }
+        if (names.isEmpty()) return
+        val normalText = names[0].textSize
+        var fittedTo = 0
+        tabs.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val width = names[0].width
+            if (width == 0 || width == fittedTo) return@addOnLayoutChangeListener
+            fittedTo = width
+            tabs.post { fitNames(names, icons, width, normalText, density) }
+        }
+    }
+
+    /** Gives all tabs one text size and icon size with which the longest name fits in [width] px. */
+    private fun fitNames(names: List<TextView>, icons: List<Drawable>, width: Int, normalText: Float, density: Float) {
+        val paint = TextPaint(names[0].paint)
+        paint.textSize = normalText
+        val longest = names.maxOf { paint.measureText(it.text.toString()) }
+        var icon = icons[0].intrinsicWidth
+        var gap = (8 * density).toInt()
+        val edge = 2 * (3 * density).toInt()   // a little air at both sides
+        if (longest + icon + gap + edge > width) {
+            icon = minOf(icon, (18 * density).toInt())
+            gap = (4 * density).toInt()
+        }
+        val room = width - icon - gap - edge
+        val text = if (longest > room) normalText * maxOf(room / longest, 0.7f) else normalText
+        paint.textSize = text
+        for (i in names.indices) {
+            val name = names[i]
+            icons[i].setBounds(0, 0, icon, icon)
+            name.setCompoundDrawablesRelative(icons[i], null, null, null)
+            name.compoundDrawablePadding = gap
+            name.setTextSize(TypedValue.COMPLEX_UNIT_PX, text)
+            // The padding on both sides keeps icon and name together in the middle.
+            val used = Math.ceil((paint.measureText(name.text.toString()) + icon + gap).toDouble()).toInt()
+            val side = ((width - used) / 2).coerceAtLeast(0)
+            name.setPadding(side, 0, side, 0)
         }
     }
 

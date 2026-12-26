@@ -150,11 +150,13 @@ class BackdropDrawable(c: Context) : Drawable() {
                 colors[i], colors[i] and 0x00FFFFFF, Shader.TileMode.CLAMP,
             )
         }
-        scrimPaint.shader = if (night) {
-            LinearGradient(0f, 0f, 0f, h, 0x4D000000, 0x80000000.toInt(), Shader.TileMode.CLAMP)
-        } else {
-            LinearGradient(0f, 0f, 0f, h, 0x66FFFFFF, 0x99FFFFFF.toInt(), Shader.TileMode.CLAMP)
-        }
+        // The colours glow at the top and melt into the black or white page further down.
+        val page = plainColor and 0x00FFFFFF
+        scrimPaint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            intArrayOf((0x4D shl 24) or page, (0xC4 shl 24) or page, (0xF5 shl 24) or page),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+        )
     }
 
     override fun draw(canvas: Canvas) {
@@ -188,10 +190,10 @@ class BackdropDrawable(c: Context) : Drawable() {
         val growX = b.width() * 0.08f
         val growY = b.height() * 0.08f
         dst.set(b.left - growX, b.top - growY, b.right + growX, b.bottom + growY)
-        if (drifter != null && !layer.crop) {
+        if (!layer.crop) {
             // The ambient colours drift slowly, a few percent in each direction, and never show an edge.
             val a = drift * 2 * Math.PI
-            dst.offset(sin(a).toFloat() * b.width() * 0.035f, cos(a * 0.8).toFloat() * b.height() * 0.025f)
+            dst.offset(sin(a).toFloat() * b.width() * 0.035f, cos(a).toFloat() * b.height() * 0.025f)
         }
         bitmapPaint.alpha = alpha
         if (layer.crop) {
@@ -221,11 +223,11 @@ class BackdropDrawable(c: Context) : Drawable() {
                 drift = a.animatedValue as Float
                 invalidateSelf()
             }
+            anim.setCurrentFraction(drift)   // go on from where it stood still, without a jump
             anim.start()
         } else if (!on && d != null) {
             d.cancel()
             drifter = null
-            invalidateSelf()
         }
     }
 

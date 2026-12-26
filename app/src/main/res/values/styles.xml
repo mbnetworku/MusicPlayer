@@ -3,7 +3,7 @@
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/surface</item>
         <item name="android:colorPrimaryDark">@color/bg</item>
-        <item name="android:colorAccent">@color/accent_text</item>
+        <item name="android:colorAccent">@color/text_primary</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
@@ -11,13 +11,15 @@
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/text_tertiary</item>
-        <item name="android:colorControlActivated">@color/accent_text</item>
+        <item name="android:colorControlActivated">@color/text_primary</item>
         <item name="android:colorControlHighlight">@color/ripple</item>
         <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:popupMenuStyle">@style/AppPopup</item>
         <item name="android:switchStyle">@style/AppSwitch</item>
         <item name="appAccent">@color/text_primary</item>
-        <item name="appAccentFill">@color/accent</item>
+        <item name="appAccentFill">@color/text_primary</item>
+        <item name="appOnAccent">@color/bg</item>
+        <item name="appPlaying">@color/accent_text</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>
         <item name="appCard">@drawable/bg_card</item>
@@ -35,7 +37,9 @@
         <item name="android:backgroundDimAmount">0.4</item>
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
         <item name="appAccent">@color/text_primary</item>
-        <item name="appAccentFill">@color/accent</item>
+        <item name="appAccentFill">@color/text_primary</item>
+        <item name="appOnAccent">@color/bg</item>
+        <item name="appPlaying">@color/accent_text</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>
         <item name="appCard">@drawable/bg_card</item>
@@ -46,7 +50,7 @@
 
     <style name="AppDialog" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorBackground">@color/surface_raised</item>
-        <item name="android:colorAccent">@color/accent_text</item>
+        <item name="android:colorAccent">@color/text_primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
@@ -55,7 +59,7 @@
         <item name="android:popupBackground">@color/surface_raised</item>
     </style>
 
-    <!-- Switches look like iOS ones: a red track and a round white thumb. -->
+    <!-- Switches look like iOS ones: a green track and a round white thumb. -->
     <style name="AppSwitch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumb">@drawable/switch_thumb</item>
         <item name="android:track">@drawable/switch_track</item>
@@ -162,6 +166,8 @@
     </style>
 
     <style name="RowTitle">
+        <!-- An Arabic title starts beside the cover like every other title, not at the far side. -->
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -171,6 +177,7 @@
     </style>
 
     <style name="RowSub">
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_secondary</item>
@@ -193,11 +200,11 @@
 
     <style name="PillAccent" parent="Pill">
         <item name="android:background">@drawable/bg_pill_accent</item>
-        <item name="android:textColor">@color/on_accent</item>
-        <item name="android:drawableTint">@color/on_accent</item>
+        <item name="android:textColor">?attr/appOnAccent</item>
+        <item name="android:drawableTint">?attr/appOnAccent</item>
     </style>
 
-    <!-- Play and Shuffle: soft grey with red content, as in Apple Music. -->
+    <!-- Play and Shuffle: soft grey with plain white or black content. -->
     <style name="PillTint" parent="Pill">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
@@ -307,7 +314,7 @@
     <!-- Choices shown as a row of tiles or as one switch with a few positions. -->
     <style name="SegmentRadio">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_height">36dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:button">@null</item>
         <item name="android:gravity">center</item>
@@ -320,7 +327,6 @@
     <!-- The segmented choices of the New design's Settings: rounder, with a pill for the chosen part. -->
     <style name="SegmentRadioNew" parent="SegmentRadio">
         <item name="android:layout_height">38dp</item>
-        <item name="android:background">@drawable/n_bg_segment</item>
         <item name="android:textSize">14sp</item>
     </style>
 
@@ -347,6 +353,8 @@
         <item name="android:colorControlActivated">@color/n_accent</item>
         <item name="appAccent">@color/n_accent</item>
         <item name="appAccentFill">@color/n_accent_fill</item>
+        <item name="appOnAccent">@color/on_accent</item>
+        <item name="appPlaying">@color/n_accent</item>
         <item name="appArt">@drawable/n_bg_art</item>
         <item name="appArtBig">@drawable/n_bg_art_big</item>
         <item name="appCard">@drawable/n_bg_card</item>

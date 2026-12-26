@@ -40,7 +40,7 @@ class EqSliderView(context: Context, attrs: AttributeSet?) : View(context, attrs
         thumbRadius = 11 * d
         inset = thumbRadius + 2 * d
         tickHalf = 9 * d
-        accent = if (Design.isNew(context)) Design.accent(context) else context.getColor(R.color.accent)
+        accent = Design.accent(context)
         dim = context.getColor(R.color.icon_dim)
         ring.style = Paint.Style.STROKE
         ring.strokeWidth = 2 * d

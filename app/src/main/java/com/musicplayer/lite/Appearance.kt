@@ -26,12 +26,14 @@ object Appearance {
     const val BG_PICTURE = 2
     const val BG_WALLPAPER = 3
 
-    /** Returns a context whose resources use the chosen light or dark mode. */
+    /** Returns a context whose resources use the chosen light or dark mode and the chosen text size. */
     @JvmStatic
     fun wrap(base: Context): Context {
-        val mode = Prefs.get(base).themeMode()
-        if (mode == FOLLOW_DEVICE) return base
+        val prefs = Prefs.get(base)
+        val mode = prefs.themeMode()
         val config = Configuration(base.resources.configuration)
+        val sized = TextSize.apply(config, TvSupport.isTv(base), prefs.textSize())
+        if (mode == FOLLOW_DEVICE) return if (sized) base.createConfigurationContext(config) else base
         val night = if (mode == DARK) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
         return base.createConfigurationContext(config)
@@ -59,7 +61,7 @@ object Appearance {
     fun signature(c: Context): Int {
         val p = Prefs.get(c)
         val look = ((p.themeMode() * 8 + p.glassBackground()) * 2 + (if (p.glass()) 1 else 0)) * 4 + p.glassClarity()
-        return look * 4 + Design.signature(c)
+        return (look * 4 + p.textSize()) * 4 + Design.signature(c)
     }
 
     /** Dark icons on light backgrounds and light icons on dark ones; clear bars for glass. */

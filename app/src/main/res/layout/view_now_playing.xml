@@ -67,6 +67,7 @@
 
             <TextView
                 android:id="@+id/np_title"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -77,6 +78,7 @@
 
             <TextView
                 android:id="@+id/np_artist"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -190,17 +192,17 @@
                 android:contentDescription="@string/cd_previous"
                 android:src="@drawable/ic_skip_previous" />
 
+            <!-- As wide as the button itself, so that its circle is never cut; the others share the rest. -->
             <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.3">
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
 
                 <ImageButton
                     android:id="@+id/np_play"
                     android:layout_width="@dimen/ctl_big"
                     android:layout_height="@dimen/ctl_big"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_play"
+                    android:background="@drawable/bg_circle_tint"
                     android:contentDescription="@string/cd_play"
                     android:padding="@dimen/ctl_big_pad"
                     android:tag="glass:pill"

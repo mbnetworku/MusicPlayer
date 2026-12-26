@@ -29,6 +29,7 @@
             <ImageButton
                 android:id="@+id/btn_front_eq"
                 style="@style/IconButton"
+                android:background="@drawable/bg_circle_tint"
                 android:layout_marginEnd="8dp"
                 android:contentDescription="@string/eq_title"
                 android:src="@drawable/ic_bars"
@@ -38,6 +39,7 @@
                 android:tag="glass:pill"
                 android:id="@+id/btn_queue"
                 style="@style/IconButton"
+                android:background="@drawable/bg_circle_tint"
                 android:contentDescription="@string/cd_queue"
                 android:src="@drawable/ic_queue_music"
                 tools:ignore="InconsistentLayout" />
@@ -50,11 +52,6 @@
             android:layout_weight="1"
             tools:ignore="InconsistentLayout,NestedWeights" />
     </LinearLayout>
-
-    <!-- Drag this line to make the player wider or narrower. -->
-    <com.musicplayer.lite.PlayerDivider
-        android:layout_width="16dp"
-        android:layout_height="match_parent" />
 
     <!-- The library fills the whole column; the glass and the tabs lie on top of it, so the songs shine through. -->
     <FrameLayout

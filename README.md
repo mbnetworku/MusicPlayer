@@ -42,10 +42,12 @@ Good to know:
 
 * **Updates install over the old app and keep your settings.** Every version from 1.7.1 is built by GitHub and signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
-* It is a young app, checked by 428 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
+* It is a young app, checked by 437 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**3.6.0** (in the code, no download yet): text and buttons take their size from your device, so they are easy to read on a small car screen, and Settings has a **Text size** choice. There is a soft black like the YouTube app and a clean white theme. Round buttons and switches everywhere. The ambient glow is on from the start and fades into the black or white page. A TV remote can reach Play all and Shuffle. The line for resizing the player is gone.
 
 **3.5.0**: the app now works with a TV remote and has a tile on the TV home screen. Buttons share one glass look and plain colour. On wide screens the lists and buttons are smaller, Play all and Shuffle sit beside the title, and you can drag the line between the player and the songs to make the player any width. The equalizer has nine more presets, and the app opens again where you left it.
 
@@ -146,7 +148,7 @@ Versions 1.0.0 to 1.7.0 were test builds signed with a different key. They are o
 
 ## Why you will like it
 
-* **It looks like Apple Music.** Pure black or pure white pages, large titles, round glass buttons and a floating tab bar, with see-through Liquid Glass panels.
+* **It looks like Apple Music.** Soft black or white pages, large titles, round glass buttons and a floating tab bar, with see-through Liquid Glass panels.
 * **It plays every folder.** Songs, Folders, Albums, Artists and Favorites, including music on an SD card or a USB drive.
 * **You control it with your fingers.** Swipe the cover to change song. Drag the player down to close it. Sort the list your way.
 * **The equalizer moves.** Moving bars on the song that plays, in four designs (or none at all), and the equalizer of your phone is one tap away.
@@ -199,7 +201,7 @@ The app remembers your queue and position and carries on where you left off.
 ### On a car head unit
 
 * Install the APK from a USB stick, then put your music on a USB drive or SD card. If it does not appear after plugging it in, use **Scan storage for music**.
-* On screens at least 640 dp wide and 400 dp tall in landscape (most head units), the player sits on the left and the library on the right. Drag the line between them to change the width of the player. The volume slider is hidden there, because a car has its own volume.
+* On screens at least 640 dp wide and 400 dp tall in landscape (most head units), the player sits on the left and the library on the right. The volume slider is hidden there, because a car has its own volume.
 * Steering-wheel keys, Bluetooth and headset buttons send standard media keys, which the app handles (not yet verified on a real head unit).
 * The equalizer uses the audio effects built into Android. Some head units process sound in their own DSP instead; the screen says so when Android's equalizer is not available.
 * Updates need the head unit to be online and to let apps install packages. Where that is blocked, install new versions from a USB stick as before.
@@ -240,10 +242,11 @@ The app remembers your queue and position and carries on where you left off.
 <details>
 <summary><b>Looks, Liquid Glass and the ambient background</b></summary>
 
-* **Theme:** Follow my device, Light or Dark. The pages are pure black in dark mode and pure white in light mode.
+* **Theme:** Follow my device, Light or Dark. The pages are a soft black in dark mode, like the YouTube app, and white in light mode.
+* **Text size:** **Automatic** (the default), **Normal**, **Large** or **Largest**. Automatic takes the size from the device: bigger on a small car screen, normal on a TV, and the phone's own text size on a phone.
 * **Liquid glass:** see-through panels with a thin bright edge: the capsule at the top, the mini player, the round buttons and the tab bar. It is on by default.
 * **Glass transparency:** **Clear** (the default), **Soft** or **Frosted**. Pop-ups stay solid so the text is easy to read.
-* **Ambient background** (switch): the colours of the song that is playing fill the background and drift slowly, like Apple Music. They only move while the screen is in use, and not at all if the phone's animations are off.
+* **Ambient background** (switch, on by default): the colours of the song that is playing glow at the top of the page and fade into black or white. They drift slowly, only while music plays and the screen is in use, and not at all if the phone's animations are off.
 * **Background tiles:** white or black, the song's cover, your own picture, or your device wallpaper.
 * Android cannot blur what is behind a panel, so the glass is see-through but not blurred like on an iPhone.
 
@@ -265,6 +268,7 @@ The app remembers your queue and position and carries on where you left off.
 | Appearance | Follow my device, Light, Dark | The theme. |
 | Appearance | Liquid glass | The glass look. |
 | Appearance | Glass transparency | Clear, Soft or Frosted. |
+| Appearance | Text size | Automatic, Normal, Large or Largest. |
 | Appearance | Ambient background | Colours from the song fill the background. |
 | Background | Tiles | White or black, the cover, your picture, or your wallpaper. |
 | Equalizer design | Tiles | Bars, Dots, Mirror, Wave or None. |
@@ -314,8 +318,8 @@ The app remembers your queue and position and carries on where you left off.
 
 ## Status and limits
 
-* **Checked:** 428 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
-* Version 3.5.0 was tried on one Android 12 TV box. The remote cannot yet move up to Play all on an album page.
+* **Checked:** 437 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* Version 3.6.0 was tried on one Android 12 TV box, in both designs, in black and in white.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).

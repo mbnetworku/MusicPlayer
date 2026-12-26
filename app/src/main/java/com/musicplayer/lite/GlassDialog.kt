@@ -123,6 +123,7 @@ class GlassDialog private constructor(private val context: Context, private val 
                 positiveView.visibility = View.GONE
             }
             if (negativeLabel != null) {
+                negativeView.background = Glass.pill(context, false)
                 negativeView.text = negativeLabel
                 negativeView.setOnClickListener { finish(negative) }
             } else {
@@ -130,7 +131,7 @@ class GlassDialog private constructor(private val context: Context, private val 
             }
         }
 
-        if (sheet && Appearance.isNight(context)) {
+        if (sheet) {
             card.background = context.getDrawable(R.drawable.glass_menu)
             negativeView.background = context.getDrawable(R.drawable.glass_menu)
         }

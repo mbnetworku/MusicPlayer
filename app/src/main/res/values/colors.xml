@@ -1,33 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark palette (the default): true black with Apple Music style greys and a red accent.
-         values-notnight/colors.xml holds the light palette: white with the same red. -->
-    <color name="bg">#000000</color>
-    <color name="surface">#1C1C1E</color>
-    <color name="surface_raised">#2C2C2E</color>
-    <color name="divider">#38383A</color>
-    <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#A1A1A6</color>
-    <color name="text_tertiary">#8E8E93</color>
+    <!-- Dark palette (the default): the soft black of the YouTube app, with plain greys and white buttons.
+         values-notnight/colors.xml holds the white palette. -->
+    <color name="bg">#0F0F0F</color>
+    <color name="surface">#212121</color>
+    <color name="surface_raised">#272727</color>
+    <color name="divider">#303030</color>
+    <color name="text_primary">#F1F1F1</color>
+    <color name="text_secondary">#AAAAAA</color>
+    <color name="text_tertiary">#909090</color>
     <color name="accent">#E5202B</color>
-    <!-- Red for text and thin icons: lighter on black, darker on white so it stays readable. -->
+    <!-- Red for the song that is playing and for deleting: lighter on black, darker on white so it stays readable. -->
     <color name="accent_text">#FF453A</color>
+    <!-- The text on a blue button of the New design. -->
     <color name="on_accent">#FFFFFF</color>
-    <color name="outline">#48484A</color>
-    <color name="icon">#FFFFFF</color>
-    <color name="icon_dim">#8E8E93</color>
+    <color name="outline">#484848</color>
+    <color name="icon">#F1F1F1</color>
+    <color name="icon_dim">#909090</color>
     <color name="ripple">#33FFFFFF</color>
-    <color name="eq_track">#3A3A3C</color>
+    <color name="eq_track">#59FFFFFF</color>
     <color name="playing_scrim">#B3000000</color>
     <!-- The moving bars over the big cover on the Now Playing screen. -->
     <color name="np_bars">#F2FFFFFF</color>
     <!-- Settings and other grouped lists: a page colour and the colour of the cards on it. -->
-    <color name="grouped_bg">#000000</color>
-    <color name="grouped_card">#1C1C1E</color>
+    <color name="grouped_bg">#0F0F0F</color>
+    <color name="grouped_card">#212121</color>
+    <!-- Round choices and round icons: a see-through fill, and the light edge of the chosen one. -->
+    <color name="choice">#1AFFFFFF</color>
+    <color name="choice_on">#38FFFFFF</color>
+    <color name="choice_edge">#80FFFFFF</color>
 
     <!-- The New design: a blue accent. -->
     <color name="n_accent">#3B9BFF</color>
-    <color name="n_segment_track">#2C2C2E</color>
-    <color name="n_segment_on">#636366</color>
     <color name="n_accent_fill">#3B9BFF</color>
 </resources>

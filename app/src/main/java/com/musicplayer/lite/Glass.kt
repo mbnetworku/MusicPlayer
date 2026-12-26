@@ -16,7 +16,7 @@ import android.view.ViewOutlineProvider
  *
  *  - `card`: a rounded glass panel (children are clipped to it)
  *  - `pill`: a fully rounded glass capsule
- *  - `accent-pill`: an amber-tinted glass capsule
+ *  - `accent-pill`: a solid capsule for the main action
  *  - `tabs`: a glass capsule whose children become glass segments
  *  - `margin`: float the view away from the screen edges
  *  - `inset`: horizontal breathing room only
@@ -93,7 +93,7 @@ object Glass {
     @JvmStatic
     fun pill(c: Context, accent: Boolean): Drawable = GlassDrawable.create(c, GlassDrawable.PILL, accent, false)
 
-    /** A chip: clear glass, and amber glass while selected. */
+    /** A chip: clear glass, and solid while selected. */
     @JvmStatic
     fun chip(c: Context): Drawable {
         val s = StateListDrawable()

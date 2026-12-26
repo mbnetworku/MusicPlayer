@@ -18,14 +18,16 @@
             android:layout_marginStart="6dp"
             android:tag="glass:pill"
             style="@style/IconButton"
+            android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_arrow_back" />
     </LinearLayout>
 
     <TextView
         style="@style/LargeTitle"
-        android:layout_marginStart="@dimen/gutter"
-        android:layout_marginBottom="4dp"
+        android:layout_marginStart="@dimen/title_start"
+        android:layout_marginTop="@dimen/title_top"
+        android:layout_marginBottom="@dimen/title_bottom"
         android:text="@string/settings_title" />
 
     <ScrollView
@@ -63,6 +65,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_segment_track"
+                    android:tag="glass:pill"
                     android:orientation="horizontal">
 
                     <RadioButton
@@ -87,6 +90,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_segment_track"
+                    android:tag="glass:pill"
                     android:orientation="horizontal">
 
                     <RadioButton
@@ -121,6 +125,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_segment_track"
+                    android:tag="glass:pill"
                     android:orientation="horizontal">
 
                     <RadioButton
@@ -151,14 +156,55 @@
                     android:layout_height="1dp"
                     android:background="@color/divider" />
 
-                <include
-                    android:id="@+id/row_glass"
-                    layout="@layout/row_setting" />
+                <TextView
+                    style="@style/SettingTitle"
+                    android:paddingTop="10dp"
+                    android:text="@string/set_text_size" />
+
+                <RadioGroup
+                    android:id="@+id/text_size_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_segment_track"
+                    android:orientation="horizontal"
+                    android:tag="glass:pill">
+
+                    <RadioButton
+                        android:id="@+id/text_auto"
+                        style="@style/SegmentRadio"
+                        android:text="@string/text_auto" />
+
+                    <RadioButton
+                        android:id="@+id/text_normal"
+                        style="@style/SegmentRadio"
+                        android:text="@string/text_normal" />
+
+                    <RadioButton
+                        android:id="@+id/text_large"
+                        style="@style/SegmentRadio"
+                        android:text="@string/text_large" />
+
+                    <RadioButton
+                        android:id="@+id/text_largest"
+                        style="@style/SegmentRadio"
+                        android:text="@string/text_largest" />
+                </RadioGroup>
+
+                <TextView
+                    style="@style/SettingSub"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="10dp"
+                    android:text="@string/set_text_size_sub" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/divider" />
+
+                <include
+                    android:id="@+id/row_glass"
+                    layout="@layout/row_setting" />
 
                 <View
                     android:layout_width="match_parent"
@@ -177,6 +223,7 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/bg_segment_track"
+                    android:tag="glass:pill"
                     android:orientation="horizontal">
 
                     <RadioButton
@@ -261,12 +308,14 @@
 
                     <TextView
                         android:id="@+id/bg_pick"
+                        android:tag="glass:pill"
                         style="@style/PillSmall"
                         android:clickable="true"
                         android:focusable="true" />
 
                     <TextView
                         android:id="@+id/bg_wallpaper_update"
+                        android:tag="glass:pill"
                         style="@style/PillSmall"
                         android:layout_marginStart="10dp"
                         android:clickable="true"
@@ -491,11 +540,13 @@
 
                 <TextView
                     android:id="@+id/about_source"
-                    style="@style/BannerAction"
-                    android:layout_marginStart="-14dp"
-                    android:layout_marginBottom="4dp"
-                    android:text="@string/set_source"
-                    android:textAllCaps="false" />
+                    android:tag="glass:pill"
+                    style="@style/PillSmall"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="10dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:text="@string/set_source" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

@@ -4,6 +4,21 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.6.0] - 2026-12-26
+
+- New black: the dark theme uses the same soft black as the YouTube app. Switches, menus and cards match it.
+- New white: the light theme is a clean white with clear button edges.
+- The ambient glow is on from the start: the colours of the song shine at the top and fade into black or white. It moves only while music plays. You can switch it off in Settings.
+- The size now fits your device by itself: bigger text and buttons on a small car screen, normal on a TV, and your phone's own text size on a phone. Or choose Normal, Large or Largest under Settings > Text size.
+- Round buttons and round switches everywhere: Settings, equalizer, menus, lists and the player, also with Liquid glass off.
+- Removed: the line you could drag to resize the player.
+- With a TV remote you can now go up to Play all and Shuffle, and up again to Search.
+- Long-press a song in Up next: the remove question now has the same look as the other menus.
+- Fixed: on a small car screen the player's buttons were tiny and the round play button was cut at its sides.
+- Fixed: on a small car screen the last name in the bottom bar was cut off.
+- Fixed: Arabic titles started at the wrong side of the list.
+- Fixed: the sleep timer's text was cut off in the menu.
+
 ## [3.5.0] - 2026-12-26
 
 - Better with a TV remote: the chosen song or button lights up, and the app has a tile on the TV home screen.

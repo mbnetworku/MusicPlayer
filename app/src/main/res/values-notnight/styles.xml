@@ -4,7 +4,7 @@
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">@color/surface</item>
         <item name="android:colorPrimaryDark">@color/bg</item>
-        <item name="android:colorAccent">@color/accent_text</item>
+        <item name="android:colorAccent">@color/text_primary</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
@@ -12,13 +12,15 @@
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/text_tertiary</item>
-        <item name="android:colorControlActivated">@color/accent_text</item>
+        <item name="android:colorControlActivated">@color/text_primary</item>
         <item name="android:colorControlHighlight">@color/ripple</item>
         <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:popupMenuStyle">@style/AppPopup</item>
         <item name="android:switchStyle">@style/AppSwitch</item>
         <item name="appAccent">@color/text_primary</item>
-        <item name="appAccentFill">@color/accent</item>
+        <item name="appAccentFill">@color/text_primary</item>
+        <item name="appOnAccent">@color/bg</item>
+        <item name="appPlaying">@color/accent_text</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>
         <item name="appCard">@drawable/bg_card</item>
@@ -29,7 +31,7 @@
 
     <style name="AppDialog" parent="android:Theme.Material.Light.Dialog.Alert">
         <item name="android:colorBackground">@color/surface</item>
-        <item name="android:colorAccent">@color/accent_text</item>
+        <item name="android:colorAccent">@color/text_primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>

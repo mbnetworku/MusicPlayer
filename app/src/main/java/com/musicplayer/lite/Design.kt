@@ -33,7 +33,7 @@ object Design {
         if (isNew(c)) c.theme.applyStyle(R.style.NewDesign, true)
     }
 
-    /** The accent colour of the current design (red in Classic, blue in New). */
+    /** The colour of buttons and tabs: plain white or black in Classic, blue in New. */
     @JvmStatic
     fun accent(c: Context): Int {
         val v = TypedValue()

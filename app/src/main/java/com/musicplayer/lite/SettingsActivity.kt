@@ -5,8 +5,10 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -42,8 +44,10 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
         bindDesign()
         bindAppearance()
+        bindTextSize()
         bindBackground()
         bindClarity()
+        fitChoices()
         val ambient = setupRow(R.id.row_ambient, R.string.set_ambient, R.string.set_ambient_sub, true)
         ambient.isSaveEnabled = false   // the setting is read again below, never restored from an old state
         ambient.isChecked = prefs.glassBackground() == Appearance.BG_COVER
@@ -181,6 +185,33 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         tapSkip.isChecked = prefs.coverSwipe()
         tapSkip.setOnCheckedChangeListener { _, on -> prefs.setCoverSwipe(on) }
         bindBarStyle()
+    }
+
+    /** On a wide screen the round choices keep a handy width instead of running across the whole screen. */
+    private fun fitChoices() {
+        val choices = intArrayOf(R.id.design_group, R.id.player_design_group, R.id.theme_group, R.id.text_size_group, R.id.clarity_group)
+        for (id in choices) setWidth(id, R.dimen.choice_width)
+        for (id in intArrayOf(R.id.bg_group, R.id.bar_style_group)) setWidth(id, R.dimen.tiles_width)
+    }
+
+    /** Gives a view the width of a dimension; 0 leaves it as wide as its card. */
+    private fun setWidth(viewId: Int, dimen: Int) {
+        val width = resources.getDimensionPixelSize(dimen)
+        if (width > 0) findViewById<View>(viewId).layoutParams.width = width
+    }
+
+    /** Text size: Automatic, Normal, Large or Largest. The screen is drawn again at once in the new size. */
+    private fun bindTextSize() {
+        val ids = intArrayOf(R.id.text_auto, R.id.text_normal, R.id.text_large, R.id.text_largest)   // in the order of TextSize
+        val g = findViewById<RadioGroup>(R.id.text_size_group)
+        g.check(ids[prefs.textSize()])
+        g.setOnCheckedChangeListener { group, id ->
+            val chosen = ids.indexOf(id)
+            if (chosen < 0 || chosen == prefs.textSize()) return@setOnCheckedChangeListener
+            group.setOnCheckedChangeListener(null)
+            prefs.setTextSize(chosen)
+            restartSoft()
+        }
     }
 
     /** How see-through the glass panels are: Clear, Soft or Frosted. */
@@ -597,7 +628,7 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
             return toggle
         }
 
-        /** A small coloured icon in front of a row, so each option is easy to find. */
+        /** A small round icon in front of a row, so each option is easy to find. Plain in Classic, coloured in New. */
         private fun badge(row: View, rowId: Int) {
             val (icon, color) = when (rowId) {
                 R.id.row_ambient -> R.drawable.ic_music_note to 0xFFAF52DE.toInt()
@@ -614,7 +645,11 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
             }
             val view = row.findViewById<ImageView>(R.id.set_icon) ?: return
             view.setImageResource(icon)
-            view.background.mutate().setTint(color)
+            if (Design.isNew(row.context)) {
+                view.setBackgroundResource(R.drawable.n_bg_set_icon)
+                view.background.mutate().setTint(color)
+                view.imageTintList = ColorStateList.valueOf(Color.WHITE)
+            }
             view.visibility = View.VISIBLE
         }
     }

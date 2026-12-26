@@ -1,6 +1,5 @@
 package com.musicplayer.lite
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.ListView
@@ -31,11 +30,8 @@ class QueueActivity : BoundActivity() {
         }
         list.setOnItemLongClickListener { _, _, position, _ ->
             val index = adapter.getItem(position).index
-            AlertDialog.Builder(this)
-                .setTitle(adapter.getItem(position).title)
-                .setItems(arrayOf(getString(R.string.action_remove))) { _, _ ->
-                    service?.removeFromQueue(index)
-                }
+            GlassDialog.sheet(this).title(adapter.getItem(position).title)
+                .destructiveItem(R.drawable.ic_close, R.string.action_remove) { service?.removeFromQueue(index) }
                 .show()
             true
         }

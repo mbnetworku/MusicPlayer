@@ -32,14 +32,6 @@ class Prefs private constructor(c: Context) {
         sp.edit().putInt("tab", tab).putString("folder", folder).putString("group", group).apply()
     }
 
-    /** The player's share of the width on wide screens, as last dragged; 0.4 to begin with. */
-    fun playerShare(): Float = sp.getFloat("player_share", 0.4f)
-
-    /** Keeps the dragged width for the next start. */
-    fun setPlayerShare(share: Float) {
-        sp.edit().putFloat("player_share", share).apply()
-    }
-
     // ---- favourites ------------------------------------------------------------
 
     /** The favourite songs' paths, as written by [Favorites.encode]. */
@@ -124,6 +116,14 @@ class Prefs private constructor(c: Context) {
         sp.edit().putInt("theme_mode", mode).apply()
     }
 
+    /** How big the text and buttons are: one of the choices in [TextSize]. */
+    fun textSize(): Int = sp.getInt("text_size", TextSize.AUTOMATIC).coerceIn(TextSize.AUTOMATIC, TextSize.LARGEST)
+
+    /** Remembers the chosen text size. */
+    fun setTextSize(size: Int) {
+        sp.edit().putInt("text_size", size).apply()
+    }
+
     fun glass(): Boolean = sp.getBoolean("glass", true)
 
     /** How see-through the glass is: 0 clear, 1 soft, 2 frosted. */
@@ -150,8 +150,8 @@ class Prefs private constructor(c: Context) {
         sp.edit().putInt("player_design", design).apply()
     }
 
-    /** What the glass look shows behind its panels: one of the Appearance.BG_* values. */
-    fun glassBackground(): Int = sp.getInt("glass_bg", Appearance.BG_PLAIN)
+    /** What the glass look shows behind its panels: one of the Appearance.BG_* values; the ambient glow unless another is chosen. */
+    fun glassBackground(): Int = sp.getInt("glass_bg", Appearance.BG_COVER)
 
     fun setGlassBackground(background: Int) {
         sp.edit().putInt("glass_bg", background).apply()

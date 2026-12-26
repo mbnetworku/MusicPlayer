@@ -32,6 +32,8 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
     private var backdrop: BackdropDrawable? = null
     /** The glass look follows the cover that is playing (instead of a fixed picture or a plain page). */
     private var coverBackdrop = false
+    /** This screen is the one in use. */
+    private var inFront = false
     private var backdropKey = ""
     /** Songs waiting for the user's answer to a permission or system question before they are deleted. */
     private var pendingDelete: List<Track> = emptyList()
@@ -115,12 +117,19 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
         super.onResume()
         // The look was changed in Settings while this screen waited in the background.
         if (Appearance.signature(this) != look) restartSoft()
-        if (coverBackdrop) backdrop?.setDrifting(true)   // the ambient colours move while the screen is in use
+        inFront = true
+        moveBackdrop()
     }
 
     override fun onPause() {
-        backdrop?.setDrifting(false)
+        inFront = false
+        moveBackdrop()
         super.onPause()
+    }
+
+    /** The ambient colours move only while the screen is in use and music plays; otherwise they stand still and cost no power. */
+    private fun moveBackdrop() {
+        backdrop?.setDrifting(coverBackdrop && inFront && service?.isPlaying() == true)
     }
 
     override fun onStart() {
@@ -158,6 +167,7 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
 
     final override fun onPlaybackChanged() {
         if (backdrop != null && coverBackdrop) updateBackdrop()
+        moveBackdrop()
         onPlaybackUpdated()
     }
 

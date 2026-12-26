@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The liquid glass of the white theme: milky glass with a thin grey edge, and grey pieces for what is chosen. -->
+<resources>
+    <color name="glass_base">#FFFFFF</color>
+    <color name="glass_edge">#33FFFFFF</color>
+    <color name="glass_middle">#B3FFFFFF</color>
+    <color name="glass_plain">#F0F7F7F7</color>
+    <color name="glass_sheen">#66FFFFFF</color>
+    <color name="glass_rim_bright">#4D000000</color>
+    <color name="glass_rim_soft">#24000000</color>
+    <color name="glass_pill">#1A000000</color>
+    <color name="glass_pill_focus">#26000000</color>
+    <color name="glass_pill_edge">#80000000</color>
+    <color name="glass_menu">#FCFFFFFF</color>
+    <color name="glass_menu_edge">#33000000</color>
+</resources>

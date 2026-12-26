@@ -6,11 +6,11 @@
     android:minHeight="56dp"
     android:orientation="horizontal">
 
+    <!-- Wide enough for the longest word in the largest text; two words may take two lines, so the slider stays long. -->
     <TextView
         android:id="@+id/fx_label"
-        android:layout_width="0dp"
+        android:layout_width="96dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1.1"
         android:textColor="@color/text_primary"
         android:textSize="15sp" />
 
@@ -18,7 +18,7 @@
         android:id="@+id/fx_seek"
         android:layout_width="0dp"
         android:layout_height="40dp"
-        android:layout_weight="2"
+        android:layout_weight="1"
         android:maxHeight="4dp"
         android:minHeight="4dp"
         android:paddingStart="9dp"
@@ -29,7 +29,7 @@
 
     <TextView
         android:id="@+id/fx_value"
-        android:layout_width="60dp"
+        android:layout_width="44sp"
         android:layout_height="wrap_content"
         android:fontFeatureSettings="tnum"
         android:gravity="end"

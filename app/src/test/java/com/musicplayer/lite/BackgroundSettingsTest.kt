@@ -49,11 +49,11 @@ class BackgroundSettingsTest {
     }
 
     @Test
-    fun aPureWhiteOrBlackPageIsTheDefault() {
+    fun theAmbientGlowIsTheDefault() {
         val c = open(false)
         val group = c.get().findViewById<RadioGroup>(R.id.bg_group)
-        assertEquals(R.id.bg_plain, group.checkedRadioButtonId)
-        assertEquals(Appearance.BG_PLAIN, prefs.glassBackground())
+        assertEquals(R.id.bg_cover, group.checkedRadioButtonId)
+        assertEquals(Appearance.BG_COVER, prefs.glassBackground())
         assertEquals(
             "pick a picture from your gallery",
             c.get().findViewById<TextView>(R.id.bg_picture_sub).text.toString(),

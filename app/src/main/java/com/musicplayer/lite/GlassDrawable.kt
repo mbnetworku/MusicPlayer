@@ -25,7 +25,7 @@ class GlassDrawable private constructor(
     private val strong: Boolean,
     private val style: Int,
     private val scale: Float,
-    /** The accent glass is blue in the New design and red in Classic. */
+    /** The accent glass is blue in the New design, and plain white (black on a white page) in Classic. */
     private val accentFill: Int,
 ) : Drawable() {
     private val k: Float = if (accent || style == STYLE_DIALOG) 1f else scale
@@ -59,7 +59,7 @@ class GlassDrawable private constructor(
             hairline = 0
         } else if (style == STYLE_DIALOG) {
             if (night) {
-                fillColor = 0xF51C1C1E.toInt()
+                fillColor = 0xF5212121.toInt()
                 highlight = 0x1AFFFFFF
                 shade = 0x33000000
                 rimBright = 0x4DFFFFFF
@@ -75,19 +75,19 @@ class GlassDrawable private constructor(
             }
         } else if (style == STYLE_PLAIN) {
             if (night) {
-                fillColor = if (strong) 0xFF3A3A3C.toInt() else 0xE61C1C1E.toInt()
+                fillColor = if (strong) 0xFF3F3F3F.toInt() else 0xE6272727.toInt()
                 highlight = 0x14FFFFFF
                 shade = 0x33000000
                 rimBright = 0xA6CFE3FF.toInt()   // the bottom bar's edge: glass_rim_bright
                 rimFaint = 0x40FFFFFF             // and glass_rim_soft
                 hairline = 0
             } else {
-                fillColor = if (strong) 0xFFFFFFFF.toInt() else 0xE6F2F2F7.toInt()
+                fillColor = if (strong) 0xFFFFFFFF.toInt() else 0xE6F2F2F2.toInt()
                 highlight = 0x99FFFFFF.toInt()
                 shade = 0x0F000000
-                rimBright = 0xFFFFFFFF.toInt()
-                rimFaint = 0x66FFFFFF
-                hairline = if (strong) 0x24000000 else 0x14000000
+                rimBright = 0x4D000000            // the bottom bar's edge on white: glass_rim_bright
+                rimFaint = 0x24000000             // and glass_rim_soft
+                hairline = 0
             }
         } else if (night) {
             fillColor = if (strong) 0x30FFFFFF else 0x0AFFFFFF
@@ -100,9 +100,9 @@ class GlassDrawable private constructor(
             fillColor = if (strong) 0xB3FFFFFF.toInt() else 0x66FFFFFF
             highlight = 0x99FFFFFF.toInt()
             shade = 0x1A7A8CA0
-            rimBright = 0xF2FFFFFF.toInt()
-            rimFaint = 0x59FFFFFF
-            hairline = 0x0F000000
+            rimBright = 0x4D000000            // the bottom bar's edge on white: glass_rim_bright
+            rimFaint = 0x24000000             // and glass_rim_soft
+            hairline = 0
         }
         glowColor = if (style == STYLE_GLASS) fade(if (night) 0x22FFFFFF else 0x66FFFFFF, k) else 0
         glow.style = Paint.Style.STROKE
@@ -213,7 +213,7 @@ class GlassDrawable private constructor(
         private const val STYLE_DIALOG = 2
 
         /**
-         * @param accent red-tinted glass for the main action
+         * @param accent solid glass for the main action
          * @param strong brighter glass, used for the selected segment of a control
          */
         @JvmStatic
@@ -234,7 +234,7 @@ class GlassDrawable private constructor(
             )
 
         private fun accentFillFor(c: Context): Int {
-            if (!Design.isNew(c)) return 0xF2E5202B.toInt()
+            if (!Design.isNew(c)) return if (Appearance.isNight(c)) 0xF2F1F1F1.toInt() else 0xF20F0F0F.toInt()
             return if (Appearance.isNight(c)) 0xF23B9BFF.toInt() else 0xF20A7AFF.toInt()
         }
 

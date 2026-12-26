@@ -168,6 +168,12 @@
     <string name="mode_dark">dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="set_text_size">Text size</string>
+    <string name="set_text_size_sub">Automatic takes the size from your device: bigger on a small car screen, normal on a TV, and your phone\'s own text size on a phone.</string>
+    <string name="text_auto">Automatic</string>
+    <string name="text_normal">Normal</string>
+    <string name="text_large">Large</string>
+    <string name="text_largest">Largest</string>
     <string name="set_bar_style_section">Moving bars</string>
     <string name="set_bar_style">Equalizer design</string>
     <string name="bar_style_bars">Bars</string>
@@ -196,7 +202,7 @@
     <string name="clarity_soft">Soft</string>
     <string name="clarity_frosted">Frosted</string>
     <string name="set_ambient">Ambient background</string>
-    <string name="set_ambient_sub">Colours from the song that is playing fill the background. Off is pure black or white.</string>
+    <string name="set_ambient_sub">A soft glow in the colours of the song, on every screen. Off is a plain black or white page.</string>
     <string name="set_playing">Playing</string>
     <string name="set_library">Library</string>
     <string name="set_show_all">Show all audio files</string>
@@ -352,7 +358,7 @@
     <!-- Sleep timer -->
     <string name="sleep_timer">Sleep timer</string>
     <string name="sleep_title">Stop the music after</string>
-    <string name="sleep_label_left">%1$s: %2$s left</string>
+    <string name="sleep_label_left">%1$s: %2$s</string>
     <string name="sleep_label_song">%1$s: end of this song</string>
     <plurals name="sleep_minutes">
         <item quantity="one">%d minute</item>
@@ -363,5 +369,4 @@
     <string name="sleep_toast_set">The music stops in %1$s</string>
     <string name="sleep_toast_song">The music stops after this song</string>
     <string name="sleep_toast_off">Sleep timer is off</string>
-    <string name="player_size">Player size</string>
 </resources>

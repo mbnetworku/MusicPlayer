@@ -17,13 +17,15 @@
             android:tag="glass:pill"
             android:id="@+id/btn_back"
             style="@style/IconButton"
+            android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_arrow_back" />
     </LinearLayout>
 
     <TextView
         style="@style/LargeTitle"
-        android:layout_marginStart="@dimen/gutter"
+        android:layout_marginStart="@dimen/title_start"
+        android:layout_marginTop="@dimen/title_top"
         android:text="@string/widget_title" />
 
     <LinearLayout
@@ -63,6 +65,7 @@
 
     <TextView
         android:id="@+id/widget_save"
+        android:tag="glass:accent-pill"
         style="@style/PillAccent"
         android:layout_width="match_parent"
         android:layout_marginStart="@dimen/gutter"

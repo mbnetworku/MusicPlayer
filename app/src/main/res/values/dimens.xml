@@ -52,4 +52,11 @@
     <dimen name="eq_panel_height">230dp</dimen>
     <dimen name="hdr_btn_width">0dp</dimen>
     <integer name="hdr_btn_weight">1</integer>
+    <!-- Where the big title stands: under the back button on a phone, beside it on a wide screen. -->
+    <dimen name="title_start">16dp</dimen>
+    <dimen name="title_top">0dp</dimen>
+    <dimen name="title_bottom">4dp</dimen>
+    <!-- How wide a choice in Settings is; 0 means the full width of its card. -->
+    <dimen name="choice_width">0dp</dimen>
+    <dimen name="tiles_width">0dp</dimen>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player on a TV, a tablet or a big car screen. A small car screen uses the sizes in values-w640dp-h400dp-land. -->
+    <dimen name="text_np_title">26sp</dimen>
+    <dimen name="text_np_artist">17sp</dimen>
+    <dimen name="np_side_pad">24dp</dimen>
+    <dimen name="np_art_pad">20dp</dimen>
+    <dimen name="np_bars_height">130dp</dimen>
+    <dimen name="ctl_small">64dp</dimen>
+    <dimen name="ctl_mid">80dp</dimen>
+    <dimen name="ctl_big">76dp</dimen>
+    <dimen name="ctl_small_pad">18dp</dimen>
+    <dimen name="ctl_mid_pad">16dp</dimen>
+    <dimen name="ctl_big_pad">16dp</dimen>
+    <dimen name="tiles_width">600dp</dimen>
+</resources>

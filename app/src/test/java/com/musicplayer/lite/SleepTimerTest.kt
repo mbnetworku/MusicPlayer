@@ -180,7 +180,7 @@ class SleepTimerTest {
         // The menu now says how long is left, and the timer can be turned off.
         c.get().findViewById<View>(R.id.np_more).performClick()
         assertNull(sheetItem("Sleep timer"))
-        row = sheetItem("Sleep timer: 30 minutes left")
+        row = sheetItem("Sleep timer: 30 minutes")
         assertNotNull(row)
         row!!.performClick()
         sheetItem("Turn the timer off")!!.performClick()

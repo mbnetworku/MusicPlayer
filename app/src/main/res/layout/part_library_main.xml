@@ -105,6 +105,7 @@
             android:tag="glass:pill"
             android:id="@+id/update_banner_close"
             style="@style/IconButton"
+            android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_dismiss"
             android:src="@drawable/ic_close" />
     </LinearLayout>
@@ -151,6 +152,7 @@
             android:tag="glass:pill"
             android:id="@+id/search_close"
             style="@style/IconButton"
+            android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_search_close"
             android:src="@drawable/ic_close" />
     </LinearLayout>
@@ -213,6 +215,7 @@
 
             <TextView
                 android:id="@+id/empty_action"
+                android:tag="glass:accent-pill"
                 style="@style/PillAccent"
                 android:layout_marginTop="24dp"
                 android:clickable="true"

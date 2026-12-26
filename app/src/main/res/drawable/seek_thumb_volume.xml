@@ -2,7 +2,7 @@
 <!-- The volume slider's knob: larger than the song slider's, so that a finger finds it in a car. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@color/accent_text" />
+    <solid android:color="?attr/appAccent" />
     <size
         android:width="20dp"
         android:height="20dp" />

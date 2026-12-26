@@ -32,8 +32,8 @@ class AppearanceTest {
         prefs.setThemeMode(Appearance.DARK)
         val c = Appearance.wrap(app)
         assertTrue(Appearance.isNight(c))
-        assertEquals(0xFF000000.toInt(), c.getColor(R.color.bg))
-        assertEquals(0xFFFFFFFF.toInt(), c.getColor(R.color.text_primary))
+        assertEquals("the soft black of the YouTube app", 0xFF0F0F0F.toInt(), c.getColor(R.color.bg))
+        assertEquals(0xFFF1F1F1.toInt(), c.getColor(R.color.text_primary))
         assertEquals("red text stays bright on black", 0xFFFF453A.toInt(), c.getColor(R.color.accent_text))
     }
 
@@ -43,7 +43,7 @@ class AppearanceTest {
         val c = Appearance.wrap(app)
         assertFalse(Appearance.isNight(c))
         assertEquals(0xFFFFFFFF.toInt(), c.getColor(R.color.bg))
-        assertEquals(0xFF000000.toInt(), c.getColor(R.color.text_primary))
+        assertEquals(0xFF0F0F0F.toInt(), c.getColor(R.color.text_primary))
         assertEquals(
             "red text turns darker on white so it stays readable", 0xFFD70015.toInt(), c.getColor(R.color.accent_text),
         )

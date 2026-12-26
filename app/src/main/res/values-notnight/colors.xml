@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light palette: white, soft system greys and the same red accent. -->
+    <!-- White palette: a white page, soft greys and black buttons, like the YouTube app by day. -->
     <color name="bg">#FFFFFF</color>
-    <color name="surface">#F2F2F7</color>
-    <color name="surface_raised">#E5E5EA</color>
-    <color name="divider">#E5E5EA</color>
-    <color name="text_primary">#000000</color>
-    <color name="text_secondary">#6C6C70</color>
-    <color name="text_tertiary">#75757A</color>
+    <color name="surface">#F2F2F2</color>
+    <color name="surface_raised">#E9E9E9</color>
+    <color name="divider">#E5E5E5</color>
+    <color name="text_primary">#0F0F0F</color>
+    <color name="text_secondary">#606060</color>
+    <color name="text_tertiary">#717171</color>
     <color name="accent">#E5202B</color>
     <color name="accent_text">#D70015</color>
     <color name="on_accent">#FFFFFF</color>
-    <color name="outline">#C6C6C8</color>
-    <color name="icon">#1C1C1E</color>
-    <color name="icon_dim">#8E8E93</color>
+    <color name="outline">#C6C6C6</color>
+    <color name="icon">#0F0F0F</color>
+    <color name="icon_dim">#8A8A8A</color>
     <color name="ripple">#1F000000</color>
-    <color name="eq_track">#E5E5EA</color>
+    <color name="eq_track">#38000000</color>
     <color name="playing_scrim">#B3000000</color>
-    <color name="grouped_bg">#F2F2F7</color>
+    <color name="grouped_bg">#F2F2F2</color>
     <color name="grouped_card">#FFFFFF</color>
+    <color name="choice">#0F000000</color>
+    <color name="choice_on">#24000000</color>
+    <color name="choice_edge">#66000000</color>
 
     <!-- The New design: a blue accent. -->
     <color name="n_accent">#0A7AFF</color>
-    <color name="n_segment_track">#E9E9EB</color>
-    <color name="n_segment_on">#FFFFFF</color>
     <color name="n_accent_fill">#0A7AFF</color>
 </resources>

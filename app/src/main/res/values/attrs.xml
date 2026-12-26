@@ -19,9 +19,13 @@
     </declare-styleable>
 
     <!-- The accent and the shapes that differ between the Classic and the New design. The theme sets them;
-         see Design.java. -->
+         see Design.kt. -->
     <attr name="appAccent" format="color" />
     <attr name="appAccentFill" format="color" />
+    <!-- The text and icon on top of appAccentFill. -->
+    <attr name="appOnAccent" format="color" />
+    <!-- The song that is playing. -->
+    <attr name="appPlaying" format="color" />
     <attr name="appArt" format="reference" />
     <attr name="appArtBig" format="reference" />
     <attr name="appCard" format="reference" />
