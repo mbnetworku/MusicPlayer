@@ -18,10 +18,9 @@ object ApkVerifier {
 
     /** Returns 0 when the file can be installed over this app, otherwise a string resource saying why not. */
     @JvmStatic
-    @Suppress("DEPRECATION")
     fun check(c: Context, apk: File, installedVersion: String?): Int {
         val pm = c.packageManager
-        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val flags = signerFlags()
         val archive = pm.getPackageArchiveInfo(apk.absolutePath, flags) ?: return R.string.upd_err_invalid
         val installedSigners = try {
             signers(pm.getPackageInfo(c.packageName, flags))
@@ -50,8 +49,14 @@ object ApkVerifier {
         return 0
     }
 
+    /** What to ask Android for, so that [signers] can read the certificates. */
     @Suppress("DEPRECATION")
-    private fun signers(info: PackageInfo): Set<String> {
+    fun signerFlags(): Int =
+        if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+
+    /** The SHA-256 of each certificate that signed a package, in small hex letters. */
+    @Suppress("DEPRECATION")
+    fun signers(info: PackageInfo): Set<String> {
         val out = HashSet<String>()
         var all: Array<Signature>? = null
         if (Build.VERSION.SDK_INT >= 28) {

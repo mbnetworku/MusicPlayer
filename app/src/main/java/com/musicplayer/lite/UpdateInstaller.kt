@@ -12,20 +12,27 @@ import java.io.IOException
 /** Hands a verified APK to Android's package installer. Android then asks the user to confirm. */
 object UpdateInstaller {
     const val ACTION_RESULT = "com.musicplayer.lite.INSTALL_RESULT"
+    /** The same for an app from Settings > More apps, see [MoreApps]. */
+    const val ACTION_MORE_APP = "com.musicplayer.lite.MORE_APP_RESULT"
 
     /** Copies `apk` into an install session for this app and commits it. */
     @JvmStatic
     @Throws(IOException::class)
-    fun commit(c: Context, apk: File) {
+    fun commit(c: Context, apk: File) = commit(c, apk, c.packageName, ACTION_RESULT)
+
+    /** The same for the app `pkg`; the session can only install that app. `action` says who is told about the result. */
+    @JvmStatic
+    @Throws(IOException::class)
+    fun commit(c: Context, apk: File, pkg: String, action: String) {
         val installer = c.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-        params.setAppPackageName(c.packageName) // this session can only update this app
+        params.setAppPackageName(pkg)
         params.setSize(apk.length())
         val id = installer.createSession(params)
         try {
             installer.openSession(id).use { session ->
                 FileInputStream(apk).use { input ->
-                    session.openWrite("music-player.apk", 0, apk.length()).use { out ->
+                    session.openWrite("app.apk", 0, apk.length()).use { out ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             val n = input.read(buf)
@@ -35,7 +42,7 @@ object UpdateInstaller {
                         session.fsync(out)
                     }
                 }
-                val result = Intent(c, InstallReceiver::class.java).setAction(ACTION_RESULT)
+                val result = Intent(c, InstallReceiver::class.java).setAction(action)
                 // Android adds the install status to this intent, so it has to be mutable.
                 var flags = PendingIntent.FLAG_UPDATE_CURRENT
                 if (Build.VERSION.SDK_INT >= 31) flags = flags or PendingIntent.FLAG_MUTABLE

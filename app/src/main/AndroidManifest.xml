@@ -27,9 +27,11 @@
     <!-- Only for the optional vibration while music plays. Android grants it without asking. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Only for updates: looking for a newer release on GitHub and downloading it. Music never uses the network. -->
+    <!-- Only for updates and the More apps list: looking for a newer release on GitHub and downloading it. Music never uses the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Settings > More apps: lets the user remove one of the other apps. Android asks first. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- Car head units and TV boxes may not report a touchscreen the way phones do. -->
     <uses-feature
@@ -45,6 +47,11 @@
         <intent>
             <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
         </intent>
+        <!-- Settings > More apps: is it installed, and which version. -->
+        <package android:name="com.younew.tv" />
+        <package android:name="com.mbclone.tvfilemanager" />
+        <package android:name="com.mb.appletvlauncher" />
+        <package android:name="com.mb.airplayreceiver" />
     </queries>
 
     <application
@@ -114,7 +121,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Android reports here after an update install was started from Settings. -->
+        <!-- Android reports here after an install was started from Settings. -->
         <receiver
             android:name=".InstallReceiver"
             android:exported="false" />

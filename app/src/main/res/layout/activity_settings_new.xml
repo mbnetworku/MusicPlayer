@@ -619,6 +619,16 @@
 
             <TextView
                 style="@style/SectionLabel"
+                android:text="@string/set_apps" />
+
+            <!-- The rows are added by SettingsActivity.bindMoreApps -->
+            <LinearLayout
+                android:id="@+id/more_apps"
+                style="@style/SettingsCard"
+                android:tag="glass:card" />
+
+            <TextView
+                style="@style/SectionLabel"
                 android:text="@string/set_about" />
 
             <LinearLayout

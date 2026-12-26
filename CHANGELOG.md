@@ -4,6 +4,11 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.7.0] - 2026-12-26
+
+- New in Settings: More apps. It lists our other free apps: YouTV Plus, File Manager Plus, Apple TV Home and AirPlay TV. Tap one to download it. If you have it already, you can open, update or uninstall it there.
+- Each download comes from the app's own page on GitHub and is checked first. Android asks you before anything is installed.
+
 ## [3.6.1] - 2026-12-26
 
 - The song list goes along with the music: the playing song is always on the screen, also when the next song starts. While you look through the list yourself, it waits a few seconds first.

@@ -282,6 +282,7 @@ The app remembers your queue and position and carries on where you left off.
 | Library | Show all audio files | Include ringtones, voice notes and other short sounds. |
 | Library | Scan storage for music | Index new files on internal storage, SD cards and USB drives. |
 | Updates | Check for updates, Check automatically | Look for a newer version on GitHub. |
+| More apps | YouTV Plus, File Manager Plus, Apple TV Home, AirPlay TV | Download, open, update or uninstall our other free apps. |
 
 </details>
 
@@ -315,8 +316,9 @@ The app remembers your queue and position and carries on where you left off.
 | `VIBRATE` | The vibration options. Android grants it without asking. |
 | `MANAGE_EXTERNAL_STORAGE` (**optional**, Android 11+) | Only if you allow it on Android's own page: some car radios let an app open a USB drive only with it. Off until you turn it on. The app still only reads music. |
 | `WRITE_EXTERNAL_STORAGE` (Android 10 and older only) | Delete songs. Android 11 and newer never grant it and ask per delete instead. |
-| `INTERNET` | Only to look for updates and download them from GitHub. |
-| `REQUEST_INSTALL_PACKAGES` | Only so Android lets the app hand a downloaded update to the installer. |
+| `INTERNET` | Only to look for updates on GitHub, and to download an update or one of our other apps when you choose it. |
+| `REQUEST_INSTALL_PACKAGES` | Only so Android lets the app hand a downloaded update, or an app you chose under More apps, to the installer. |
+| `REQUEST_DELETE_PACKAGES` | Only for **Uninstall** under More apps. Android asks you before it removes an app. |
 
 **There is no microphone permission.** The app never listens to the microphone and records nothing.
 

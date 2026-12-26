@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 
-/** Receives the result of an update install: asks Android to show its confirmation, or reports a failure. */
+/** Receives the result of an install (an update, or one of the More apps): shows Android's question, or passes the result on. */
 class InstallReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
@@ -20,12 +20,18 @@ class InstallReceiver : BroadcastReceiver() {
                 try {
                     context.startActivity(confirm)
                 } catch (ignored: RuntimeException) {
-                    Updater.get(context).onInstallResult(PackageInstaller.STATUS_FAILURE, "could not open the installer")
+                    report(context, intent, PackageInstaller.STATUS_FAILURE, "could not open the installer")
                 }
             }
             return
         }
-        Updater.get(context).onInstallResult(status, message)
+        report(context, intent, status, message)
+    }
+
+    /** Tells the part of the app that started the install. */
+    private fun report(context: Context, intent: Intent, status: Int, message: String?) {
+        if (intent.action == UpdateInstaller.ACTION_MORE_APP) MoreApps.onInstallResult(context.applicationContext, status)
+        else Updater.get(context).onInstallResult(status, message)
     }
 
     private companion object {

@@ -9,12 +9,15 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
+import android.graphics.Outline
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.Switch
@@ -22,7 +25,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /** Appearance, library options, updates and a short About. */
-open class SettingsActivity : BoundActivity(), Updater.Listener {
+open class SettingsActivity : BoundActivity(), Updater.Listener, MoreApps.Listener {
     private lateinit var prefs: Prefs
     private lateinit var library: Library
     private lateinit var updater: Updater
@@ -56,6 +59,7 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         }
         bindLibrary()
         bindUpdates()
+        bindMoreApps()
         findViewById<TextView>(R.id.about_text).setText(R.string.about_body)
         val diag = (Library.get(this).drives().summary() + "\n" + Diag.summary(this)).trim()
         val diagView = findViewById<TextView>(R.id.diag_text)
@@ -67,6 +71,7 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
     override fun onStart() {
         super.onStart()
         updater.addListener(this)
+        MoreApps.addListener(this)
         render()
     }
 
@@ -82,6 +87,8 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
     override fun onResume() {
         super.onResume()
         refreshAllFilesRow()
+        showMoreApps()   // an app may have been installed or removed meanwhile
+        MoreApps.refresh(this)
         // Back from Android's "install unknown apps" screen with the permission granted: carry on.
         if (updater.state() == Updater.State.NEEDS_PERMISSION && Updater.canInstall(this)) {
             updater.install(this)
@@ -90,6 +97,7 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
 
     override fun onStop() {
         updater.removeListener(this)
+        MoreApps.removeListener(this)
         super.onStop()
     }
 
@@ -439,6 +447,45 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
             Updater.State.CHECKING, Updater.State.VERIFYING, Updater.State.INSTALLING -> {}
             else -> updater.check(false)
         }
+    }
+
+    // ---- the maker's other apps ----------------------------------------------------------------------
+
+    /** One row for each app: its picture, what it does, and a button text that says what a tap does. */
+    private fun bindMoreApps() {
+        val card = findViewById<LinearLayout>(R.id.more_apps)
+        for (app in MoreApps.ALL) {
+            val row = layoutInflater.inflate(R.layout.row_app, card, false)
+            row.tag = app
+            val picture = row.findViewById<ImageView>(R.id.app_picture)
+            picture.setImageResource(app.picture)
+            picture.clipToOutline = true
+            picture.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, view.width * 0.23f)
+                }
+            }
+            row.findViewById<TextView>(R.id.app_name).text = app.name
+            row.setOnClickListener { MoreApps.press(this, app) }
+            if (Appearance.glass(this)) Glass.decorate(row.findViewById(R.id.app_action))
+            card.addView(row)
+        }
+        showMoreApps()
+    }
+
+    /** Writes what fits each app now, without drawing the rows again, so the remote's cursor stays. */
+    private fun showMoreApps() {
+        val card = findViewById<LinearLayout>(R.id.more_apps)
+        for (i in 0 until card.childCount) {
+            val row = card.getChildAt(i)
+            val app = row.tag as? MoreApps.App ?: continue
+            row.findViewById<TextView>(R.id.app_line).text = MoreApps.line(this, app)
+            row.findViewById<TextView>(R.id.app_action).text = MoreApps.action(this, app)
+        }
+    }
+
+    override fun onMoreAppsChanged() {
+        showMoreApps()
     }
 
     private fun render() {

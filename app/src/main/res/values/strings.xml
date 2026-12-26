@@ -149,7 +149,7 @@
     <string name="preset_podcast">Podcast</string>
     <string name="preset_night">Night</string>
 
-    <string name="about_body">A lightweight music player for Android 8.0 and newer, made for phones and car head units. It plays the music on your device. The only time it uses the internet is to look for updates, and you can turn that off.</string>
+    <string name="about_body">A lightweight music player for Android 8.0 and newer, made for phones and car head units. It plays the music on your device. It uses the internet only to look for updates, which you can turn off, and to download an app you choose under More apps.</string>
 
     <string name="channel_playback">Playback</string>
     <string name="notif_starting">Starting playback…</string>
@@ -244,7 +244,7 @@
     <string name="upd_install">Install now</string>
     <string name="upd_retry">Try again</string>
     <string name="upd_auto">Check automatically</string>
-    <string name="upd_auto_sub">Once a day when you open the app. It only contacts GitHub, and sends nothing about you or your music.</string>
+    <string name="upd_auto_sub">Once a day when you open the app, and for our other apps when you open Settings. It only contacts GitHub, and sends nothing about you or your music.</string>
     <string name="upd_notes">What\'s new</string>
     <string name="upd_view">View on GitHub</string>
     <string name="upd_popup_title">Update available</string>
@@ -267,6 +267,30 @@
     <string name="upd_err_install">Android could not install the update (%1$s).</string>
     <string name="upd_err_space">There is not enough free space for the download.</string>
 
+    <string name="set_apps">More apps</string>
+    <string name="apps_youtv">YouTube for Android TV, made simple. No account needed.</string>
+    <string name="apps_files">Copy, move and open your files, play videos and connect to network computers.</string>
+    <string name="apps_home">A clean home screen for Android TV, with AirPlay built in.</string>
+    <string name="apps_airplay">Shows the screen of your iPhone, iPad or Mac on the TV.</string>
+    <string name="apps_download">Download</string>
+    <string name="apps_update">Update</string>
+    <string name="apps_open">Open</string>
+    <string name="apps_have">Installed</string>
+    <string name="apps_uninstall">Uninstall</string>
+    <string name="apps_not_removed">Android could not remove %1$s.</string>
+    <string name="apps_inside">Built in</string>
+    <string name="apps_percent">%1$d%%</string>
+    <string name="apps_loading">Downloading… Tap again to stop.</string>
+    <string name="apps_installing">Android is asking you to confirm.</string>
+    <string name="apps_new_version">Version %1$s is ready. You have %2$s.</string>
+    <string name="apps_wait">Please wait until %1$s is downloaded.</string>
+    <string name="apps_installed">%1$s is installed.</string>
+    <string name="apps_not_installed">Android could not install %1$s.</string>
+    <string name="apps_not_opened">Could not open %1$s.</string>
+    <string name="apps_not_genuine">The file for %1$s did not pass the check, so it was not installed.</string>
+    <string name="apps_error">Could not download %1$s. Check your internet connection and try again.</string>
+    <string name="apps_airplay_inside">AirPlay is already part of Apple TV Home. You do not need the separate app.</string>
+
     <string name="set_about">About</string>
     <string name="set_source">Source code and releases on GitHub</string>
 
@@ -285,8 +309,8 @@
     <string name="perm_write_title">Allow deleting songs?</string>
     <string name="perm_write_body">On this version of Android the app needs your permission once to delete files from your device.</string>
     <string name="perm_write_settings">Android will not ask again. Open this app\'s settings, choose Permissions, and allow access to files and media.</string>
-    <string name="perm_install_title">Allow installing updates?</string>
-    <string name="perm_install_body">Android asks you once to let Music Player install apps. The app only installs files that come from this project\'s releases and carry its signature.</string>
+    <string name="perm_install_title">Allow installing apps?</string>
+    <string name="perm_install_body">Android asks you once to let Music Player install apps. It only installs what you choose: its own updates and our other apps, from our releases on GitHub and with our signature.</string>
     <string name="perm_wallpaper_title">Use your wallpaper?</string>
     <string name="perm_wallpaper_body">Music Player asks Android for your wallpaper picture. It stays on this device. If Android refuses, the wallpaper\'s colours are used instead.</string>
     <string name="action_favorite_add">Add to Favorites</string>
