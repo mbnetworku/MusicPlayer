@@ -15,7 +15,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 <a href="https://github.com/mbnetworku/MusicPlayer/releases/latest"><img src="https://img.shields.io/github/v/release/mbnetworku/MusicPlayer?label=version&color=E5202B&style=for-the-badge" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 and newer">
-<img src="https://img.shields.io/badge/APK-250%20KB-555555?style=for-the-badge" alt="APK size 250 KB">
+<img src="https://img.shields.io/badge/APK-265%20KB-555555?style=for-the-badge" alt="APK size 265 KB">
 <a href="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml"><img src="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml/badge.svg" alt="Build status" height="28"></a>
 
 <br><br>
@@ -28,8 +28,8 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.5.0**, 26 December 2026 · [what's new](#whats-new) |
-| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 250 KB · Android 8.0 or newer |
+| **Latest version** | **3.6.0**, 26 December 2026 · [what's new](#whats-new) |
+| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 265 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
 **Install it in three steps**
@@ -40,14 +40,14 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 Good to know:
 
-* **Updates install over the old app and keep your settings.** Every version from 1.7.1 is built by GitHub and signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
+* **Updates install over the old app and keep your settings.** Every version from 1.7.1 is signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
 * It is a young app, checked by 437 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
 
-**3.6.0** (in the code, no download yet): text and buttons take their size from your device, so they are easy to read on a small car screen, and Settings has a **Text size** choice. There is a soft black like the YouTube app and a clean white theme. Round buttons and switches everywhere. The ambient glow is on from the start and fades into the black or white page. A TV remote can reach Play all and Shuffle. The line for resizing the player is gone.
+**3.6.0**: text and buttons take their size from your device, so they are easy to read on a small car screen, and Settings has a **Text size** choice. There is a soft black like the YouTube app and a clean white theme. Round buttons and switches everywhere. The ambient glow is on from the start and fades into the black or white page. A TV remote can reach Play all and Shuffle. The line for resizing the player is gone.
 
 **3.5.0**: the app now works with a TV remote and has a tile on the TV home screen. Buttons share one glass look and plain colour. On wide screens the lists and buttons are smaller, Play all and Shuffle sit beside the title, and you can drag the line between the player and the songs to make the player any width. The equalizer has nine more presets, and the app opens again where you left it.
 
@@ -111,7 +111,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.5.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.5.0)** (latest) | 2026-12-26 | TV remote, matching glass buttons, a player you can drag to any width, more equalizer presets. |
+| **[3.6.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.6.0)** (latest) | 2026-12-26 | Sizes that fit your device, a Text size choice, new black and white themes, round buttons everywhere. |
+| [3.5.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.5.0) | 2026-12-26 | TV remote, matching glass buttons, a player you can drag to any width, more equalizer presets. |
 | [3.4.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.4) | 2026-11-19 | A more compact car screen; two USB drives are numbered. |
 | [3.4.3](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.3) | 2026-11-19 | The volume slider follows the car's volume and is easy to drag. |
 | [3.4.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.1) | 2026-11-19 | The bottom buttons' names are no longer cut off on car screens. |
