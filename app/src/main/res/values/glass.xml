@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours of the liquid glass. The first two digits say how strong a colour is (00 = none, FF = full). -->
+<resources>
+    <!-- the page, where nothing lies behind the glass bar -->
+    <color name="glass_base">#000000</color>
+    <!-- how dark the glass is along its two long sides, and in the middle where the icons are -->
+    <color name="glass_edge">#14050608</color>
+    <color name="glass_middle">#7808090B</color>
+    <!-- the same panel on devices that can't blur (Android 11 and older) -->
+    <color name="glass_plain">#E61B1D20</color>
+    <!-- a soft shine from above, and the thin light line along the edge -->
+    <color name="glass_sheen">#14FFFFFF</color>
+    <color name="glass_rim_bright">#A6CFE3FF</color>
+    <color name="glass_rim_soft">#40FFFFFF</color>
+    <!-- a lighter piece of glass for the open section and for what the TV remote has selected -->
+    <color name="glass_pill">#30FFFFFF</color>
+    <color name="glass_pill_focus">#4DFFFFFF</color>
+    <color name="glass_pill_edge">#A6FFFFFF</color>
+</resources>

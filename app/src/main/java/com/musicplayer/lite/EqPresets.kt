@@ -22,6 +22,15 @@ object EqPresets {
         R.string.preset_dance,
         R.string.preset_hiphop,
         R.string.preset_car,
+        R.string.preset_acoustic,
+        R.string.preset_electronic,
+        R.string.preset_rnb,
+        R.string.preset_latin,
+        R.string.preset_deep_bass,
+        R.string.preset_party,
+        R.string.preset_piano,
+        R.string.preset_podcast,
+        R.string.preset_night,
     )
 
     @JvmField
@@ -42,6 +51,15 @@ object EqPresets {
         floatArrayOf(6f, 3f, 0f, 2f, 4f),     // dance
         floatArrayOf(5f, 4f, 0f, 1f, 3f),     // hip-hop
         floatArrayOf(5f, 2f, -1f, 2f, 5f),    // car: lifts bass and treble over road noise
+        floatArrayOf(4f, 2f, 1f, 3f, 2f),     // acoustic
+        floatArrayOf(5f, 2f, -2f, 2f, 5f),    // electronic
+        floatArrayOf(3f, 6f, 1f, 2f, 3f),     // R&B
+        floatArrayOf(4f, 1f, -1f, 2f, 5f),    // Latin
+        floatArrayOf(9f, 6f, 1f, 0f, 0f),     // deep bass
+        floatArrayOf(7f, 4f, 0f, 3f, 6f),     // party
+        floatArrayOf(2f, 0f, 1f, 4f, 2f),     // piano
+        floatArrayOf(-4f, -1f, 4f, 3f, -1f),  // podcast: speech forward
+        floatArrayOf(-4f, -1f, 2f, 1f, -3f),  // night: softer lows and highs
     )
 
     /**

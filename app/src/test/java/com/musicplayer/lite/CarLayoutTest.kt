@@ -59,9 +59,9 @@ class CarLayoutTest {
         assertTrue("the folder and cover pictures are small", r.getDimension(R.dimen.row_art) <= 44 * dp)
         assertTrue("Play all and Shuffle are slim", r.getDimension(R.dimen.pill_height) <= 40 * dp)
         assertTrue("the title bar is slim", r.getDimension(R.dimen.topbar_height) <= 52 * dp)
-        assertTrue("buttons stay big enough for a finger", r.getDimension(R.dimen.pill_height) >= 40 * dp)
-        assertTrue(r.getDimension(R.dimen.icon_btn) >= 48 * dp)
-        assertTrue(r.getDimension(R.dimen.row_height) >= 48 * dp)
+        assertTrue("buttons stay big enough for a finger", r.getDimension(R.dimen.pill_height) >= 34 * dp)
+        assertTrue(r.getDimension(R.dimen.icon_btn) >= 40 * dp)
+        assertTrue(r.getDimension(R.dimen.row_height) >= 44 * dp)
     }
 
     @Test

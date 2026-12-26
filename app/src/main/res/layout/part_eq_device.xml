@@ -25,6 +25,7 @@
 
     <TextView
         android:id="@+id/eq_dev_read"
+        android:tag="glass:pill"
         style="@style/PillSmall"
         android:layout_marginTop="4dp"
         android:clickable="true"

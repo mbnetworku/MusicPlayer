@@ -78,8 +78,8 @@ class GlassDrawable private constructor(
                 fillColor = if (strong) 0xFF3A3A3C.toInt() else 0xE61C1C1E.toInt()
                 highlight = 0x14FFFFFF
                 shade = 0x33000000
-                rimBright = 0x40FFFFFF
-                rimFaint = 0x0DFFFFFF
+                rimBright = 0xA6CFE3FF.toInt()   // the bottom bar's edge: glass_rim_bright
+                rimFaint = 0x40FFFFFF             // and glass_rim_soft
                 hairline = 0
             } else {
                 fillColor = if (strong) 0xFFFFFFFF.toInt() else 0xE6F2F2F7.toInt()
@@ -93,8 +93,8 @@ class GlassDrawable private constructor(
             fillColor = if (strong) 0x30FFFFFF else 0x0AFFFFFF
             highlight = if (strong) 0x2EFFFFFF else 0x1FFFFFFF
             shade = 0x24000000
-            rimBright = 0x6BFFFFFF
-            rimFaint = 0x0DFFFFFF
+            rimBright = 0xA6CFE3FF.toInt()   // the bottom bar's edge: glass_rim_bright
+            rimFaint = 0x40FFFFFF             // and glass_rim_soft
             hairline = 0
         } else {
             fillColor = if (strong) 0xB3FFFFFF.toInt() else 0x66FFFFFF

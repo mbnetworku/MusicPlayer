@@ -87,9 +87,10 @@
         </LinearLayout>
 
         <ImageButton
+            android:tag="glass:pill"
             android:id="@+id/np_fav"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="@dimen/np_round"
+            android:layout_height="@dimen/np_round"
             android:layout_marginStart="12dp"
             android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_favorite_add"
@@ -98,9 +99,10 @@
             android:tint="@color/icon" />
 
         <ImageButton
+            android:tag="glass:pill"
             android:id="@+id/np_more"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="@dimen/np_round"
+            android:layout_height="@dimen/np_round"
             android:layout_marginStart="12dp"
             android:background="@drawable/bg_circle_tint"
             android:contentDescription="@string/cd_more"
@@ -170,7 +172,11 @@
             android:paddingStart="12dp"
             android:paddingTop="@dimen/ctl_vpad"
             android:paddingEnd="12dp"
-            android:paddingBottom="@dimen/ctl_vpad">
+            android:paddingBottom="@dimen/ctl_vpad"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="10dp"
+            android:tag="glass:pill">
 
             <ImageButton
                 android:id="@+id/np_shuffle"
@@ -197,6 +203,7 @@
                     android:background="@drawable/bg_play"
                     android:contentDescription="@string/cd_play"
                     android:padding="@dimen/ctl_big_pad"
+                    android:tag="glass:pill"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_play"
                     android:tint="@color/icon" />

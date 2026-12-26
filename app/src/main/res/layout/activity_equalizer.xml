@@ -139,6 +139,7 @@
 
                 <TextView
                     android:id="@+id/eq_reset"
+                        android:tag="glass:pill"
                     style="@style/PillOutline"
                     android:clickable="true"
                     android:focusable="true"
@@ -146,6 +147,7 @@
 
                 <TextView
                     android:id="@+id/eq_system"
+                        android:tag="glass:pill"
                     style="@style/PillOutline"
                     android:layout_marginStart="10dp"
                     android:clickable="true"

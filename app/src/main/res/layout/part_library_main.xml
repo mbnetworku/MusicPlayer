@@ -102,6 +102,7 @@
             android:text="@string/upd_banner_action" />
 
         <ImageButton
+            android:tag="glass:pill"
             android:id="@+id/update_banner_close"
             style="@style/IconButton"
             android:contentDescription="@string/cd_dismiss"
@@ -147,6 +148,7 @@
             android:textSize="16sp" />
 
         <ImageButton
+            android:tag="glass:pill"
             android:id="@+id/search_close"
             style="@style/IconButton"
             android:contentDescription="@string/cd_search_close"
@@ -169,7 +171,6 @@
             android:drawSelectorOnTop="true"
             android:footerDividersEnabled="false"
             android:headerDividersEnabled="false"
-            android:fastScrollEnabled="true"
             android:listSelector="@android:color/transparent"
             android:paddingBottom="8dp"
             android:scrollbars="none" />

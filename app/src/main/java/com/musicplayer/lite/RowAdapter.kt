@@ -93,6 +93,8 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
     private val primary: Int = context.getColor(R.color.text_primary)
     private val secondary: Int = context.getColor(R.color.text_secondary)
     private val accentTint: ColorStateList = ColorStateList.valueOf(accent)
+    /** The song that is playing keeps its own colour (red in Classic), so it is easy to find; buttons stay plain. */
+    private val nowPlayingColor: Int = if (Design.isNew(context)) accent else context.getColor(R.color.accent_text)
     private val primaryTint: ColorStateList = ColorStateList.valueOf(primary)
     private val newDesign: Boolean = Design.isNew(context)
     private val artBackground: Int = Design.drawableRes(context, R.attr.appArt, R.drawable.bg_art)
@@ -204,18 +206,20 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
             v = inflater.inflate(R.layout.row_item, parent, false)
             h = ItemHolder(v)
             v.tag = h
+            // The "..." gets the same round glass as the other buttons.
+            if (glass) v.findViewById<View>(R.id.row_more)?.background = Glass.pill(context, false)
         } else {
             v = convertView
             h = v.tag as ItemHolder
         }
         val current = isCurrent(r)
         h.title.text = r.title
-        h.title.setTextColor(if (current) accent else primary)
+        h.title.setTextColor(if (current) nowPlayingColor else primary)
         // The song's place in the list: 1, 2, 3 ... The playing one is in the accent colour.
         h.number.visibility = if (r.type == TRACK) View.VISIBLE else View.GONE
         if (r.type == TRACK) {
             h.number.text = (if (r.number > 0) r.number else r.index + 1).toString()
-            h.number.setTextColor(if (current) accent else secondary)
+            h.number.setTextColor(if (current) nowPlayingColor else secondary)
         }
 
         val sub = if (r.type == TRACK) trackSubtitle(r) else r.sub

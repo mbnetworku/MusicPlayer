@@ -27,6 +27,15 @@
                 android:text="@string/now_playing" />
 
             <ImageButton
+                android:id="@+id/btn_front_eq"
+                style="@style/IconButton"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/eq_title"
+                android:src="@drawable/ic_bars"
+                android:tag="glass:pill" />
+
+            <ImageButton
+                android:tag="glass:pill"
                 android:id="@+id/btn_queue"
                 style="@style/IconButton"
                 android:contentDescription="@string/cd_queue"
@@ -42,22 +51,35 @@
             tools:ignore="InconsistentLayout,NestedWeights" />
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Drag this line to make the player wider or narrower. -->
+    <com.musicplayer.lite.PlayerDivider
+        android:layout_width="16dp"
+        android:layout_height="match_parent" />
+
+    <!-- The library fills the whole column; the glass and the tabs lie on top of it, so the songs shine through. -->
+    <FrameLayout
+        android:id="@+id/library_column"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="3"
-        android:orientation="vertical"
         tools:ignore="NestedWeights">
 
         <include
+            android:id="@+id/library_page"
             layout="@layout/part_library_main"
             android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.musicplayer.lite.GlassPanelView
+            android:id="@+id/tabs_glass"
+            android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_gravity="bottom" />
 
         <include
             layout="@layout/part_tabs_new"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom" />
+    </FrameLayout>
 </LinearLayout>

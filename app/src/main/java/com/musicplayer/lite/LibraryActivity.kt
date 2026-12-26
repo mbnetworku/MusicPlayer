@@ -128,6 +128,11 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             }
         }
         findViewById<View>(R.id.btn_search).setOnClickListener { toggleSearch() }
+        // wide screens: the equalizer presets right beside the player
+        findViewById<View>(R.id.btn_front_eq)?.setOnClickListener { v ->
+            Haptics.tap(v)
+            pickPreset()
+        }
         // the car layout has no bottom bar
         findViewById<View>(R.id.btn_search_round)?.setOnClickListener { v ->
             Haptics.tap(v)
@@ -172,7 +177,14 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             scrolledToPlaying = true   // the screen comes back where the user was, not at the playing song
         } else {
             tab = skipHiddenTab(Fmt.clamp(prefs.lastTab(), 0, tabViews.size - 1))
+            // Opened again after being closed: back in the same folder, album or artist.
+            restoreFolder = prefs.lastFolder()
+            restoreGroup = prefs.lastGroup()
         }
+
+        // TV: the glass tab bar, and moving around with the remote.
+        TvSupport.glassTabs(findViewById(android.R.id.content), list)
+        TvSupport.setUpList(list, { tabViews[tab] }, { findViewById(R.id.np_play) })
 
         library.addListener(this)
         if (Library.hasPermission(this)) {
@@ -359,6 +371,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                 restoreGroup = null
             }
         }
+        // Kept at every move, so it is there however the app gets closed.
+        if (library.isLoaded()) prefs.setLastPlace(tab, folder?.path, openGroup?.key)
         val searching = query.trim().isNotEmpty()
         val shown = if (searching) TAB_SONGS else tab
         val rows = ArrayList<RowAdapter.Row>()
@@ -395,7 +409,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             }
         }
         adapter.setRows(rows, indexed)
-        list.isFastScrollEnabled = rows.size > 40
+        // No fast-scroll handle: even while hidden it took the taps meant for a row's "more" button.
+        list.isFastScrollEnabled = false
         for (i in tabViews.indices) tabViews[i]?.isSelected = i == shown
         titleView.setText(if (searching) R.string.search_title else TAB_TITLES[shown])
         updateSubtitle(shown)
@@ -599,6 +614,25 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         list.visibility = if (show) View.GONE else View.VISIBLE
     }
 
+    /** A list of the equalizer presets; the chosen one is ticked. Opens the equalizer if there is none. */
+    private fun pickPreset() {
+        val fx = service?.effects()
+        if (fx == null || !fx.hasEq()) {
+            startActivity(Intent(this, EqualizerActivity::class.java))
+            return
+        }
+        val sheet = GlassDialog.sheet(this).title(R.string.eq_title)
+        for (i in 0 until EqPresets.COUNT) {
+            val chosen = fx.isEnabled() && fx.preset() == i
+            sheet.item(if (chosen) R.drawable.ic_bars else 0, getString(EqPresets.NAMES[i])) {
+                if (!fx.isEnabled()) fx.setEnabled(true)
+                fx.usePreset(i)
+                fx.commit()
+            }
+        }
+        sheet.show()
+    }
+
     // ---- navigation ---------------------------------------------------------------------------------
 
     private fun selectTab(t: Int) {
@@ -688,7 +722,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
     // ---- overflow menu and scan ------------------------------------------------------------------
 
     private fun showMenu() {
-        val sheet = GlassDialog.sheet(this)
+        val sheet = GlassDialog.sheet(this).atTop()
             .item(R.drawable.ic_settings, R.string.menu_settings) {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }

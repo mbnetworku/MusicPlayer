@@ -202,6 +202,8 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
             insets
         }
 
+        TvSupport.showFocus(window)   // on a TV: show what the remote has selected
+
         val glass = Appearance.glass(this)
         Appearance.styleSystemBars(this, glass)
         if (glass) {

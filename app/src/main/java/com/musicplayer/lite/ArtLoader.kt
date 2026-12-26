@@ -137,10 +137,29 @@ class ArtLoader private constructor(private val app: Context) {
         return layers
     }
 
+    /**
+     * Gives back a better cover when `small` is much smaller than the `px` it will be shown at.
+     * Windows leaves a 75 pixel AlbumArtSmall.jpg beside songs, with a larger Folder.jpg next to it,
+     * and Android may pick the small one.
+     */
+    private fun sharper(t: Track, small: Bitmap, px: Int): Bitmap {
+        if (small.width * 2 >= px || t.dir.isEmpty()) return small
+        val folder = java.io.File(t.path()).parentFile ?: return small
+        for (name in arrayOf("Folder.jpg", "cover.jpg")) {
+            val b = try {
+                BitmapFactory.decodeFile(java.io.File(folder, name).path)
+            } catch (e: OutOfMemoryError) {
+                null
+            } ?: continue
+            if (b.width > small.width) return b
+        }
+        return small
+    }
+
     private fun decode(t: Track, px: Int): Bitmap? {
         if (Build.VERSION.SDK_INT >= 29) {
             return try {
-                app.contentResolver.loadThumbnail(t.uri(), Size(px, px), null)
+                sharper(t, app.contentResolver.loadThumbnail(t.uri(), Size(px, px), null), px)
             } catch (e: Exception) {
                 null
             }

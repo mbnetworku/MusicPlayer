@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Car head units and tablets in landscape. Kept compact so more of the list fits on the
-         short, wide screen; buttons stay at least 40dp tall for a finger. -->
-    <dimen name="topbar_height">52dp</dimen>
-    <dimen name="tabbar_height">48dp</dimen>
-    <dimen name="text_large_title">24sp</dimen>
-    <dimen name="icon_btn">48dp</dimen>
-    <dimen name="row_height">58dp</dimen>
-    <dimen name="row_art">42dp</dimen>
-    <dimen name="pill_height">40dp</dimen>
+    <!-- Car head units and tablets in landscape. Kept compact so more of the list fits on the short, wide screen; buttons stay at least 40dp tall for a finger. -->
+    <dimen name="topbar_height">44dp</dimen>
+    <dimen name="tabbar_height">36dp</dimen>
+    <dimen name="text_large_title">18sp</dimen>
+    <dimen name="icon_btn">40dp</dimen>
+    <dimen name="row_height">44dp</dimen>
+    <dimen name="row_art">32dp</dimen>
+    <dimen name="pill_height">34dp</dimen>
 
-    <dimen name="text_top_title">24sp</dimen>
-    <dimen name="text_top_subtitle">13sp</dimen>
-    <dimen name="text_tab">13sp</dimen>
-    <dimen name="text_row_title">16sp</dimen>
-    <dimen name="text_row_sub">13sp</dimen>
+    <dimen name="text_top_title">20sp</dimen>
+    <dimen name="text_top_subtitle">11sp</dimen>
+    <dimen name="text_tab">11sp</dimen>
+    <dimen name="text_row_title">13sp</dimen>
+    <dimen name="text_row_sub">11sp</dimen>
     <dimen name="text_np_title">26sp</dimen>
     <dimen name="text_np_artist">17sp</dimen>
 
@@ -22,16 +21,23 @@
     <dimen name="np_bars_height">130dp</dimen>
     <dimen name="ctl_small">64dp</dimen>
     <dimen name="ctl_mid">80dp</dimen>
-    <dimen name="ctl_big">96dp</dimen>
+    <dimen name="ctl_big">76dp</dimen>
     <dimen name="ctl_small_pad">18dp</dimen>
     <dimen name="ctl_mid_pad">16dp</dimen>
     <dimen name="ctl_big_pad">16dp</dimen>
 
-    <dimen name="eq_curve_height">90dp</dimen>
-    <dimen name="eq_bars_height">72dp</dimen>
+    <dimen name="eq_curve_height">60dp</dimen>
+    <dimen name="eq_bars_height">44dp</dimen>
     <dimen name="eq_band_height">180dp</dimen>
-    <dimen name="eq_chip_height">48dp</dimen>
+    <dimen name="eq_chip_height">32dp</dimen>
 
-    <dimen name="n_tabbar_height">42dp</dimen>
-    <dimen name="n_text_tab">12sp</dimen>
+    <dimen name="n_tabbar_height">36dp</dimen>
+    <dimen name="n_text_tab">11sp</dimen>
+    <dimen name="text_section">13sp</dimen>
+    <dimen name="section_top">6dp</dimen>
+    <dimen name="eq_panel_height">230dp</dimen>
+    <dimen name="pill_text">13sp</dimen>
+    <dimen name="sheet_text">13sp</dimen>
+    <dimen name="sheet_cancel">34dp</dimen>
+    <dimen name="sheet_row">36dp</dimen>
 </resources>

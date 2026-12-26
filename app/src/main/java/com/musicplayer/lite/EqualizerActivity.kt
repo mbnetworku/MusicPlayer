@@ -270,7 +270,7 @@ class EqualizerActivity : BoundActivity(), EqSliderView.Listener {
         chip.textSize = 14f
         chip.gravity = Gravity.CENTER
         chip.background = if (Appearance.glass(this)) Glass.chip(this) else getDrawable(R.drawable.bg_chip)
-        chip.setPadding(dp(20), 0, dp(20), 0)
+        chip.setPadding(dp(14), 0, dp(14), 0)
         if (onClick != null) chip.setOnClickListener(onClick)
         val lp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,

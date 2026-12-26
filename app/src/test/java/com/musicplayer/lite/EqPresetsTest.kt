@@ -46,7 +46,7 @@ class EqPresetsTest {
 
     @Test
     fun everyPresetHasAName() {
-        assertEquals(11, EqPresets.COUNT)
+        assertEquals(20, EqPresets.COUNT)
         for (i in 0 until EqPresets.COUNT) {
             assertEquals(FIVE.size, EqPresets.levelsFor(i, FIVE, -1500, 1500).size)
         }

@@ -169,9 +169,9 @@ class NewDesignTest {
     }
 
     @Test
-    fun theAccentIsBlueInTheNewDesignAndRedInClassic() {
+    fun theAccentIsBlueInTheNewDesignAndPlainInClassic() {
         val classic = open(LibraryActivity::class.java).get()
-        assertEquals(classic.getColor(R.color.accent_text), Design.accent(classic))
+        assertEquals(classic.getColor(R.color.text_primary), Design.accent(classic))   // buttons are white or black
         prefs.setDesign(Design.NEW)
         val a = open(LibraryActivity::class.java).get()
         assertEquals(a.getColor(R.color.n_accent), Design.accent(a))

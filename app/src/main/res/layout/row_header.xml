@@ -34,12 +34,15 @@
         android:id="@+id/hdr_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/hdr_actions_top"
+        android:paddingEnd="@dimen/hdr_actions_end"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/hdr_play"
             style="@style/PillTint"
+            android:layout_width="@dimen/hdr_btn_width"
+            android:layout_weight="@integer/hdr_btn_weight"
             android:clickable="true"
             android:drawableStart="@drawable/ic_play"
             android:focusable="true"
@@ -48,6 +51,8 @@
         <TextView
             android:id="@+id/hdr_shuffle"
             style="@style/PillTint"
+            android:layout_width="@dimen/hdr_btn_width"
+            android:layout_weight="@integer/hdr_btn_weight"
             android:layout_marginStart="10dp"
             android:clickable="true"
             android:drawableStart="@drawable/ic_shuffle"

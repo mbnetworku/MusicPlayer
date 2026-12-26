@@ -135,6 +135,15 @@
     <string name="preset_dance">Dance</string>
     <string name="preset_hiphop">Hip-hop</string>
     <string name="preset_car">Car</string>
+    <string name="preset_acoustic">Acoustic</string>
+    <string name="preset_electronic">Electronic</string>
+    <string name="preset_rnb">R&amp;B</string>
+    <string name="preset_latin">Latin</string>
+    <string name="preset_deep_bass">Deep bass</string>
+    <string name="preset_party">Party</string>
+    <string name="preset_piano">Piano</string>
+    <string name="preset_podcast">Podcast</string>
+    <string name="preset_night">Night</string>
 
     <string name="about_body">A lightweight music player for Android 8.0 and newer, made for phones and car head units. It plays the music on your device. The only time it uses the internet is to look for updates, and you can turn that off.</string>
 
@@ -354,4 +363,5 @@
     <string name="sleep_toast_set">The music stops in %1$s</string>
     <string name="sleep_toast_song">The music stops after this song</string>
     <string name="sleep_toast_off">Sleep timer is off</string>
+    <string name="player_size">Player size</string>
 </resources>

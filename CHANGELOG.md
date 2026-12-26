@@ -4,6 +4,20 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.5.0] - 2026-12-26
+
+- Better with a TV remote: the chosen song or button lights up, and the app has a tile on the TV home screen.
+- A liquid-glass bottom bar on wide screens (car and TV); the songs shine through it.
+- Smaller rows, buttons and menus on wide screens, so more songs fit. The top menu now drops from its button.
+- Buttons, tabs and folder icons are one plain colour with the same glass edge; the playing song stays red.
+- With "Allow access to all files" on, a tiny cover is replaced by the larger picture in the song's folder.
+- On wide screens, Play all and Shuffle are normal round buttons beside the title.
+- Drag the line between the player and the songs to make the player any width.
+- The equalizer fits on one screen, has nine more presets, and has a quick preset button beside the player.
+- The app opens again in the folder, album or artist you were in.
+- Fixed: in long lists, tapping a song's "..." did nothing.
+- Fixed: a newly chosen list could resume at the old song's position.
+
 ## [3.4.4] - 2026-11-19
 
 - Changed: on car screens the lists are more compact. Rows, folder pictures, the Play all and Shuffle buttons and the title are smaller, so more fits on the screen.

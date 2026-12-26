@@ -21,6 +21,25 @@ class Prefs private constructor(c: Context) {
         sp.edit().putInt("tab", tab).apply()
     }
 
+    /** The folder that was open when the app was last left; null for the top of the folders. */
+    fun lastFolder(): String? = sp.getString("folder", null)
+
+    /** The album or artist that was open when the app was last left; null for none. */
+    fun lastGroup(): String? = sp.getString("group", null)
+
+    /** Keeps the place in the library for the next start. */
+    fun setLastPlace(tab: Int, folder: String?, group: String?) {
+        sp.edit().putInt("tab", tab).putString("folder", folder).putString("group", group).apply()
+    }
+
+    /** The player's share of the width on wide screens, as last dragged; 0.4 to begin with. */
+    fun playerShare(): Float = sp.getFloat("player_share", 0.4f)
+
+    /** Keeps the dragged width for the next start. */
+    fun setPlayerShare(share: Float) {
+        sp.edit().putFloat("player_share", share).apply()
+    }
+
     // ---- favourites ------------------------------------------------------------
 
     /** The favourite songs' paths, as written by [Favorites.encode]. */

@@ -17,7 +17,7 @@
         <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:popupMenuStyle">@style/AppPopup</item>
         <item name="android:switchStyle">@style/AppSwitch</item>
-        <item name="appAccent">@color/accent_text</item>
+        <item name="appAccent">@color/text_primary</item>
         <item name="appAccentFill">@color/accent</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>

@@ -60,6 +60,7 @@
                 app:bars="4" />
 
             <ImageButton
+                android:tag="glass:pill"
                 android:id="@+id/mini_play"
                 style="@style/IconButton"
                 android:layout_width="40dp"
@@ -68,6 +69,7 @@
                 android:src="@drawable/ic_play" />
 
             <ImageButton
+                android:tag="glass:pill"
                 android:id="@+id/mini_next"
                 style="@style/IconButton"
                 android:layout_width="40dp"

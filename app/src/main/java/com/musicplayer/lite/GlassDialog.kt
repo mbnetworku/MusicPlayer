@@ -130,7 +130,21 @@ class GlassDialog private constructor(private val context: Context, private val 
             }
         }
 
+        if (sheet && Appearance.isNight(context)) {
+            card.background = context.getDrawable(R.drawable.glass_menu)
+            negativeView.background = context.getDrawable(R.drawable.glass_menu)
+        }
+        // A dropped-down menu closes with a tap beside it or with Back; it needs no Cancel button.
+        if (fromTop) negativeView.visibility = View.GONE
         return r
+    }
+
+    private var fromTop = false
+
+    /** A small menu under the buttons at the top right, instead of a sheet along the bottom. */
+    fun atTop(): GlassDialog {
+        fromTop = true
+        return this
     }
 
     fun show(): GlassDialog {
@@ -141,6 +155,7 @@ class GlassDialog private constructor(private val context: Context, private val 
         d.setContentView(content)
         style(d.window)
         d.show()
+        d.window?.let { TvSupport.showFocus(it) }   // on a TV: show the selected choice
         return this
     }
 
@@ -181,10 +196,15 @@ class GlassDialog private constructor(private val context: Context, private val 
     private fun style(window: Window?) {
         if (window == null) return
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        val maxWidth = Math.round(context.resources.displayMetrics.density * (if (sheet) 520 else 440))
+        val maxWidth = Math.round(context.resources.displayMetrics.density * (if (fromTop) 250 else if (sheet) 360 else 400))
         val available = context.resources.displayMetrics.widthPixels
         window.setLayout(minOf(available, maxWidth), ViewGroup.LayoutParams.WRAP_CONTENT)
-        window.setGravity(if (sheet) Gravity.BOTTOM else Gravity.CENTER)
+        window.setGravity(if (fromTop) Gravity.TOP or Gravity.END else if (sheet) Gravity.BOTTOM else Gravity.CENTER)
+        if (fromTop) {
+            val params = window.attributes
+            params.y = context.resources.getDimensionPixelSize(R.dimen.topbar_height)
+            window.attributes = params
+        }
         if (Build.VERSION.SDK_INT >= 31) {
             // Blur what is behind the dialog, where the device allows it.
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)

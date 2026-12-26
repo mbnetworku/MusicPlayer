@@ -40,4 +40,16 @@
     <dimen name="n_mini_height">48dp</dimen>
     <dimen name="n_mini_art">36dp</dimen>
     <dimen name="n_text_tab">10sp</dimen>
+    <dimen name="section_top">16dp</dimen>
+    <dimen name="text_section">20sp</dimen>
+    <dimen name="hdr_actions_top">14dp</dimen>
+    <dimen name="sheet_cancel">46dp</dimen>
+    <dimen name="sheet_row">48dp</dimen>
+    <dimen name="np_round">36dp</dimen>
+    <dimen name="sheet_text">16sp</dimen>
+    <dimen name="hdr_actions_end">0dp</dimen>
+    <dimen name="pill_text">15sp</dimen>
+    <dimen name="eq_panel_height">230dp</dimen>
+    <dimen name="hdr_btn_width">0dp</dimen>
+    <integer name="hdr_btn_weight">1</integer>
 </resources>

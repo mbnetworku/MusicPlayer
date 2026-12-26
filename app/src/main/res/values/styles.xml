@@ -16,7 +16,7 @@
         <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:popupMenuStyle">@style/AppPopup</item>
         <item name="android:switchStyle">@style/AppSwitch</item>
-        <item name="appAccent">@color/accent_text</item>
+        <item name="appAccent">@color/text_primary</item>
         <item name="appAccentFill">@color/accent</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>
@@ -34,7 +34,7 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.4</item>
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
-        <item name="appAccent">@color/accent_text</item>
+        <item name="appAccent">@color/text_primary</item>
         <item name="appAccentFill">@color/accent</item>
         <item name="appArt">@drawable/bg_art</item>
         <item name="appArtBig">@drawable/bg_art_big</item>
@@ -186,7 +186,7 @@
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="android:drawablePadding">8dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/pill_text</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
     </style>
@@ -208,7 +208,7 @@
 
     <!-- A small action button inside a settings card. -->
     <style name="PillSmall" parent="Pill">
-        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_height">@dimen/pill_height</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:background">?attr/appPillTint</item>

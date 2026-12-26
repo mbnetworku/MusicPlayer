@@ -216,6 +216,7 @@ class PlaybackService : Service() {
         if (tracks.isEmpty()) return
         queue.set(tracks, index, shuffle)
         queueChanged()
+        queueProgressChanged()   // or the old song's position would be kept for the new one
         startCurrent(true, 0)
     }
 

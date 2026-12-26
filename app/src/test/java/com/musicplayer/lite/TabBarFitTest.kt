@@ -49,9 +49,14 @@ class TabBarFitTest {
         val ids = intArrayOf(R.id.tab_songs, R.id.tab_folders, R.id.tab_albums, R.id.tab_favorites)
         for (id in ids) {
             val tab = a.findViewById<TextView>(id)
-            val icon = tab.compoundDrawables[1]!!.bounds.height()
+            // The icon sits above the name, or beside it in the slim bar of a wide screen.
+            val above = tab.compoundDrawables[1]
+            val beside = tab.compoundDrawablesRelative[0]
             val label = tab.layout.height
-            val needed = tab.paddingTop + icon + tab.compoundDrawablePadding + label + tab.paddingBottom
+            val inside = if (above != null) above.bounds.height() + tab.compoundDrawablePadding + label
+                else maxOf(beside!!.bounds.height(), label)
+            val needed = tab.paddingTop + inside + tab.paddingBottom
+            assertTrue("${tab.text}: the name is on one line", tab.lineCount == 1)
             assertTrue(
                 "${tab.text}: tab is ${tab.height}px but needs $needed px for its icon and label",
                 tab.height >= needed,
