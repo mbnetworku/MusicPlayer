@@ -285,6 +285,21 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
         sheet.show()
     }
 
+    // ---- the look of the moving bars -----------------------------------------------------------------
+
+    /**
+     * A glass menu with every design of the moving bars, moving. A tap on one shows it on the
+     * song's picture at once and closes the menu. The caller may add rows before showing it.
+     */
+    protected fun barsMenu(): GlassDialog {
+        val sheet = GlassDialog.sheet(this).title(R.string.set_bar_style_section)
+        val picker = BarStylePicker(this, null, true)
+        val side = resources.getDimensionPixelSize(R.dimen.picker_side)
+        picker.setPadding(side, 0, side, side / 2)
+        picker.setListener { sheet.dismiss() }
+        return sheet.view(picker)
+    }
+
     // ---- the "more" menu of songs, and deleting them ---------------------------------------------
 
     /**
@@ -377,6 +392,13 @@ abstract class BoundActivity : Activity(), PlaybackService.Listener {
 
     @Suppress("DEPRECATION")
     private fun startDelete(tracks: List<Track>) {
+        // Songs that only the app found have no entry Android could ask about: the app deletes the files.
+        val own = tracks.filter { it.isFile() }
+        if (own.isNotEmpty()) {
+            finishDelete(MediaDeleter.deleteDirect(this, own), own.size)
+            if (own.size < tracks.size) startDelete(tracks.filter { !it.isFile() })
+            return
+        }
         when (MediaDeleter.planFor(Build.VERSION.SDK_INT, Permissions.hasWrite(this))) {
             MediaDeleter.SYSTEM -> {
                 try {

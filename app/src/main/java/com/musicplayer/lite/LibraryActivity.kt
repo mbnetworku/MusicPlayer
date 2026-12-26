@@ -4,8 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -69,7 +71,14 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
     private var permissionDenied = false
     private var scanning = false
     private var pending: ServiceAction? = null
-    private var scrolledToPlaying = false
+    /** The song the list last moved to. Each new song moves the list once; after that it can be scrolled freely. */
+    private var followed = NO_SONG
+    /** True after a restart: the list stays where the user was, until the next song. */
+    private var keepPlace = false
+    /** When the user last moved through the list by hand. */
+    private var browsedAt = 0L
+    private val follow = Runnable { followPlaying() }
+    private lateinit var glide: ListGlide
 
     // ---- lifecycle ------------------------------------------------------------------------
 
@@ -95,6 +104,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         mini = findViewById(R.id.mini)
         panel = findViewById(R.id.np)
         panel?.setMoreListener { t -> showSongMenu(t.title, listOf(t), true, true) }
+        panel?.setPictureListener { barsMenu().show() }
+        panel?.setPlaceSource { listPlace() }
         updater = Updater.get(this)
         updateBanner = findViewById(R.id.update_banner)
         updateBannerText = findViewById(R.id.update_banner_text)
@@ -119,6 +130,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             onRowClick(adapter.getItem(position))
         }
         list.setOnItemLongClickListener { _, _, position, _ -> onRowLongClick(adapter.getItem(position)) }
+        glide = ListGlide(list) { browsedAt = SystemClock.uptimeMillis() }
 
         for (i in tabViews.indices) {
             val view = tabViews[i] ?: continue
@@ -128,10 +140,17 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             }
         }
         findViewById<View>(R.id.btn_search).setOnClickListener { toggleSearch() }
-        // wide screens: the equalizer presets right beside the player
-        findViewById<View>(R.id.btn_front_eq)?.setOnClickListener { v ->
+        // Wide screens: Settings and the equalizer have their buttons in the player.
+        findViewById<View>(R.id.btn_front_eq)?.let { front ->
+            front.setOnClickListener { v ->
+                Haptics.tap(v)
+                showEqualizerMenu()
+            }
+            eqBars.visibility = View.GONE
+        }
+        findViewById<View>(R.id.btn_settings)?.setOnClickListener { v ->
             Haptics.tap(v)
-            pickPreset()
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
         // the car layout has no bottom bar
         findViewById<View>(R.id.btn_search_round)?.setOnClickListener { v ->
@@ -154,7 +173,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                 searchHandler.removeCallbacks(searchRebuild)
                 if (query.trim().isEmpty()) {
                     rebuild()   // leaving the search is instant
-                    list.setSelection(0)
+                    startList()
                 } else {
                     // The search is repeated when the typing pauses, not for every letter.
                     searchHandler.postDelayed(searchRebuild, SEARCH_PAUSE_MS.toLong())
@@ -174,7 +193,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                 searchBar.visibility = View.VISIBLE
                 if (searchInput.text.isEmpty()) searchInput.setText(query)
             }
-            scrolledToPlaying = true   // the screen comes back where the user was, not at the playing song
+            keepPlace = true   // the screen comes back where the user was, not at the playing song
         } else {
             tab = skipHiddenTab(Fmt.clamp(prefs.lastTab(), 0, tabViews.size - 1))
             // Opened again after being closed: back in the same folder, album or artist.
@@ -207,6 +226,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     override fun onStart() {
         super.onStart()
+        // A USB drive may have come or gone while the app was away (a car radio that slept).
+        if (Library.hasPermission(this)) library.drives().look()
         updater.addListener(this)
         updater.autoCheckIfDue()
         refreshBanner()
@@ -225,7 +246,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
     private fun refreshBanner() {
         val newer = updater.newerRelease()
         val show = newer != null && newer.version != prefs.dismissedUpdate()
-        updateBanner.visibility = if (show) View.VISIBLE else View.GONE
+        Motion.setShown(updateBanner, show, -8f)
         if (show && newer != null) updateBannerText.text = getString(R.string.upd_banner_text, newer.version)
         offerUpdate(newer)
     }
@@ -249,6 +270,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     override fun onDestroy() {
         searchHandler.removeCallbacks(searchRebuild)
+        searchHandler.removeCallbacks(follow)
         library.removeListener(this)
         super.onDestroy()
     }
@@ -278,9 +300,9 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     override fun onPlaybackUpdated() {
         val s = service ?: return
-        adapter.setCurrentTrack(currentId())
+        adapter.setCurrentTrack(currentId(), s.currentTrack())
         adapter.setPlaying(s.isPlaying())
-        scrollToPlayingOnce()
+        followPlaying()
         eqBars.setPlaying(s.isPlaying())
         mini?.refresh()
         panel?.refresh()
@@ -301,9 +323,19 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
     }
 
     override fun onLibraryChanged() {
-        folder?.let { folder = FolderTree.find(library.folderRoot(), it.path) }
-        openGroup?.let { openGroup = library.findGroup(tab == TAB_ALBUMS, it.key) }
+        folder?.let {
+            folder = FolderTree.find(library.folderRoot(), it.path)
+            if (folder == null) restoreFolder = it.path   // its drive went away: open it again when it is back
+        }
+        openGroup?.let {
+            openGroup = library.findGroup(tab == TAB_ALBUMS, it.key)
+            if (openGroup == null) restoreGroup = it.key
+        }
         rebuild()
+        if (library.drives().takeAllFilesHint() && !prefs.askedAllFiles() && !isFinishing) {
+            prefs.setAskedAllFiles(true)
+            Permissions.askForAllFiles(this)
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -319,6 +351,8 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         if ((tab == TAB_ALBUMS || tab == TAB_ARTISTS) && openGroup != null) {
             openGroup = null
             rebuild()
+            startList()
+            Motion.appear(list, -SIDE_DP)
             return
         }
         @Suppress("DEPRECATION")
@@ -362,17 +396,22 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     private fun rebuild() {
         if (library.isLoaded()) {
-            restoreFolder?.let {
-                folder = FolderTree.find(library.folderRoot(), it)
-                restoreFolder = null
+            // A folder that is not there may be on a USB drive that is still starting: it opens when it comes.
+            restoreFolder?.let { path ->
+                FolderTree.find(library.folderRoot(), path)?.let {
+                    folder = it
+                    restoreFolder = null
+                }
             }
-            restoreGroup?.let {
-                openGroup = library.findGroup(tab == TAB_ALBUMS, it)
-                restoreGroup = null
+            restoreGroup?.let { key ->
+                library.findGroup(tab == TAB_ALBUMS, key)?.let {
+                    openGroup = it
+                    restoreGroup = null
+                }
             }
+            // Kept at every move, so it is there however the app gets closed.
+            prefs.setLastPlace(tab, folder?.path ?: restoreFolder, openGroup?.key ?: restoreGroup)
         }
-        // Kept at every move, so it is there however the app gets closed.
-        if (library.isLoaded()) prefs.setLastPlace(tab, folder?.path, openGroup?.key)
         val searching = query.trim().isNotEmpty()
         val shown = if (searching) TAB_SONGS else tab
         val rows = ArrayList<RowAdapter.Row>()
@@ -415,23 +454,74 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         titleView.setText(if (searching) R.string.search_title else TAB_TITLES[shown])
         updateSubtitle(shown)
         updateEmpty(searching, shown, rows.isEmpty())
-        if (service != null) adapter.setCurrentTrack(currentId())
-        scrollToPlayingOnce()
+        service?.let { adapter.setCurrentTrack(currentId(), it.currentTrack()) }
+        followPlaying()
+        panel?.refresh()   // its number is the one in this list
     }
 
-    /** When the app is opened, the list starts at the song that was playing, not at the top. */
-    private fun scrollToPlayingOnce() {
-        if (scrolledToPlaying || service == null || !library.isLoaded() || adapter.count == 0) return
-        val id = currentId()
-        if (id < 0) return
-        scrolledToPlaying = true
-        for (i in 0 until adapter.count) {
-            val r = adapter.getItem(i)
-            if (r.type == RowAdapter.TRACK && r.track?.id == id) {
-                list.post { list.setSelectionFromTop(maxOf(0, i - 1), 0) }
-                return
-            }
+    /**
+     * Keeps the list at the playing song: when the app is opened and at every new song. While the user is
+     * looking through the list it waits a moment, so the list never moves away under a finger.
+     */
+    private fun followPlaying() {
+        searchHandler.removeCallbacks(follow)
+        val song = service?.currentTrack() ?: return
+        if (!library.isLoaded() || adapter.count == 0 || song.id == followed) return
+        if (keepPlace) {
+            keepPlace = false
+            followed = song.id
+            return
         }
+        val wait = browsedAt + BROWSE_PAUSE_MS - SystemClock.uptimeMillis()
+        if (followed != NO_SONG && browsedAt > 0 && wait > 0) {
+            searchHandler.postDelayed(follow, wait)
+            return
+        }
+        val before = followed
+        followed = song.id
+        if (openNextFolder(song, before)) return
+        list.post {   // after the rows have been laid out
+            val at = playingRow()
+            if (at < 0 || PlayingRow.isOnScreen(list, at)) return@post
+            TvSupport.backToList(list)
+            glide.to(at)
+        }
+    }
+
+    /** "Play all" of a folder goes on in the next folder: a list that showed the last song goes along. */
+    private fun openNextFolder(song: Track, before: Long): Boolean {
+        if (tab != TAB_FOLDERS || query.trim().isNotEmpty()) return false
+        if (context.none { it.id == before } || context.any { it.id == song.id }) return false
+        openFolder(FolderTree.find(library.folderRoot(), song.dir) ?: return false)
+        return true
+    }
+
+    /** The row of the playing song, or else of the folder, album or artist it is in; -1 when there is none. */
+    private fun playingRow(): Int = if (service?.currentTrack() == null) -1 else adapter.currentRow()
+
+    /** A list that was just opened starts at its top, or at the playing song when that is further down. */
+    private fun startList() {
+        glide.stop()
+        val at = playingRow()
+        val fits = list.height / resources.getDimensionPixelSize(R.dimen.row_height) - 2   // the title takes two rows
+        if (at >= maxOf(1, fits)) PlayingRow.show(list, at) else list.setSelection(0)
+    }
+
+    /** The number of the playing song in this list and how many songs there are, or null when it is not in the list. */
+    private fun listPlace(): Pair<Int, Int>? {
+        val r = playingRow().takeIf { it >= 0 }?.let { adapter.getItem(it) } ?: return null
+        if (r.type != RowAdapter.TRACK) return null
+        return if (r.number > 0) r.number to library.songs().size else r.index + 1 to context.size
+    }
+
+    /** Going up and down the list with a TV remote counts as looking through it. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val moves = event.keyCode == KeyEvent.KEYCODE_DPAD_UP || event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+        if (moves && list.isFocused) {
+            browsedAt = SystemClock.uptimeMillis()
+            glide.stop()
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     /**
@@ -514,11 +604,13 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             d.item(R.drawable.ic_sort, (if (on) "✓ " else "") + getString(names[key])) {
                 prefs.setSort(key, prefs.sortReverse())
                 rebuild()
+                startList()
             }
         }
         d.item(R.drawable.ic_sort, (if (prefs.sortReverse()) "✓ " else "") + getString(R.string.sort_reverse)) {
             prefs.setSort(prefs.sortKey(), !prefs.sortReverse())
             rebuild()
+            startList()
         }
         d.show()
     }
@@ -594,8 +686,9 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
                 if (permissionDenied) openAppSettings() else requestPermission()
             }
         } else if (library.isLoaded() && library.songs().isEmpty()) {
-            emptyTitle.setText(R.string.empty_none_title)
-            emptyBody.setText(R.string.empty_none_body)
+            val looking = library.drives().isLooking()
+            emptyTitle.setText(if (looking) R.string.empty_looking_title else R.string.empty_none_title)
+            emptyBody.setText(if (looking) R.string.empty_looking_body else R.string.empty_none_body)
             emptyAction.setText(R.string.empty_none_action)
             emptyAction.setOnClickListener { startScan() }
         } else if (rowsEmpty && searching) {
@@ -610,18 +703,24 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         } else {
             show = false
         }
-        emptyView.visibility = if (show) View.VISIBLE else View.GONE
+        Motion.setShown(emptyView, show, 12f)
         list.visibility = if (show) View.GONE else View.VISIBLE
     }
 
-    /** A list of the equalizer presets; the chosen one is ticked. Opens the equalizer if there is none. */
-    private fun pickPreset() {
+    /**
+     * The menu of the player's equalizer button: first how the moving bars look, then the sound,
+     * which is the whole equalizer and the presets with the chosen one ticked.
+     */
+    private fun showEqualizerMenu() {
+        val sheet = barsMenu().label(R.string.eq_title)
+            .item(R.drawable.ic_settings, R.string.eq_open) {
+                startActivity(Intent(this, EqualizerActivity::class.java))
+            }
         val fx = service?.effects()
-        if (fx == null || !fx.hasEq()) {
-            startActivity(Intent(this, EqualizerActivity::class.java))
+        if (fx == null || !fx.hasEq()) {   // this device has no presets
+            sheet.show()
             return
         }
-        val sheet = GlassDialog.sheet(this).title(R.string.eq_title)
         for (i in 0 until EqPresets.COUNT) {
             val chosen = fx.isEnabled() && fx.preset() == i
             sheet.item(if (chosen) R.drawable.ic_bars else 0, getString(EqPresets.NAMES[i])) {
@@ -635,29 +734,39 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
 
     // ---- navigation ---------------------------------------------------------------------------------
 
+    /** Opens a tab; its list comes in from the side where the tab is. */
     private fun selectTab(t: Int) {
         if (query.isNotEmpty()) {
             searchInput.setText("")   // triggers a rebuild through the text watcher
             hideSearchBar()
         }
+        val side = if (t == tab) 0f else if (t > tab) SIDE_DP else -SIDE_DP
         tab = t
         openGroup = null
+        restoreGroup = null
         prefs.setLastTab(t)
         rebuild()
-        list.setSelection(0)
+        startList()
+        Motion.appear(list, side)
     }
 
+    /** Opens a folder; its songs come in from the right, deeper into the folders. */
     private fun openFolder(node: FolderTree.Node) {
         folder = node
+        restoreFolder = null
         rebuild()
-        list.setSelection(0)
+        startList()
+        Motion.appear(list, SIDE_DP)
     }
 
+    /** Goes to the folder above; the list comes back from the left. */
     private fun goUp() {
         val up = FolderTree.parentInView(currentFolder(), visibleRoot()) ?: return
         folder = up
+        restoreFolder = null
         rebuild()
-        list.setSelection(0)
+        startList()
+        Motion.appear(list, -SIDE_DP)
     }
 
     private fun toggleSearch() {
@@ -665,7 +774,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             closeSearch()
             return
         }
-        searchBar.visibility = View.VISIBLE
+        Motion.setShown(searchBar, true, -8f)
         searchInput.requestFocus()
         getSystemService(InputMethodManager::class.java)?.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT)
     }
@@ -691,8 +800,10 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
             }
             RowAdapter.GROUP -> {
                 openGroup = r.tag as Library.Group
+                restoreGroup = null
                 rebuild()
-                list.setSelection(0)
+                startList()
+                Motion.appear(list, SIDE_DP)
             }
         }
     }
@@ -711,6 +822,7 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
     private fun play(tracks: List<Track>, index: Int, shuffle: Boolean) {
         if (tracks.isEmpty()) return
         val start = if (shuffle) Random().nextInt(tracks.size) else index
+        browsedAt = 0   // the choice is made: the list may go to the song at once
         withService { s -> s.playQueue(tracks, start, shuffle) }
     }
 
@@ -743,15 +855,19 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         scanning = true
         toast(R.string.scanning)
         val lib = library
+        val before = lib.tracks().size
         StorageScanner.scan(this, lib.knownPaths()) { requested ->
             scanning = false
-            Toast.makeText(
-                applicationContext,
-                if (requested == 0) getString(R.string.scan_nothing_new)
-                else resources.getQuantityString(R.plurals.scan_added, requested, requested),
-                Toast.LENGTH_SHORT,
-            ).show()
-            lib.refresh()
+            lib.drives().lookAgain()
+            lib.refreshThen {
+                val n = maxOf(requested, lib.tracks().size - before)   // also the songs of a drive that came back
+                Toast.makeText(
+                    applicationContext,
+                    if (n == 0) getString(R.string.scan_nothing_new)
+                    else resources.getQuantityString(R.plurals.scan_added, n, n),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
 
@@ -770,6 +886,14 @@ open class LibraryActivity : BoundActivity(), Library.Listener, RowAdapter.Heade
         private const val STATE_FOLDER = "folder"
         private const val STATE_GROUP = "group"
         private const val STATE_QUERY = "query"
+
+        private const val NO_SONG = -1L
+
+        /** How far beside its place a new list starts, in dp. */
+        private const val SIDE_DP = 28f
+
+        /** How long the list is left alone after the user moved it, before it goes to a new song. */
+        const val BROWSE_PAUSE_MS = 6000L
 
         /** How long the typing must pause before the list is searched again. */
         const val SEARCH_PAUSE_MS = 180

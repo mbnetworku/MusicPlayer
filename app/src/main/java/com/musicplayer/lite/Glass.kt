@@ -93,10 +93,17 @@ object Glass {
     @JvmStatic
     fun pill(c: Context, accent: Boolean): Drawable = GlassDrawable.create(c, GlassDrawable.PILL, accent, false)
 
+    /** The change from one state to the next is a soft one. */
+    private fun fade(s: StateListDrawable) {
+        s.setEnterFadeDuration(160)
+        s.setExitFadeDuration(200)
+    }
+
     /** A chip: clear glass, and solid while selected. */
     @JvmStatic
     fun chip(c: Context): Drawable {
         val s = StateListDrawable()
+        fade(s)
         s.addState(intArrayOf(android.R.attr.state_selected), GlassDrawable.create(c, GlassDrawable.PILL, true, false))
         s.addState(intArrayOf(), GlassDrawable.create(c, GlassDrawable.PILL, false, false))
         return s
@@ -106,6 +113,7 @@ object Glass {
     @JvmStatic
     fun segment(c: Context): Drawable {
         val s = StateListDrawable()
+        fade(s)
         if (Design.isNew(c)) {
             // New design: the chosen tab sits in a rounded pill, darker than the bar on black, softer on white.
             val chosen = GradientDrawable()

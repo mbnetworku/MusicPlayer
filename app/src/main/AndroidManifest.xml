@@ -72,7 +72,8 @@
 
         <activity
             android:name=".PlayerActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/PlayerTheme" />
 
         <activity
             android:name=".QueueActivity"

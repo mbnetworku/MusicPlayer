@@ -23,6 +23,7 @@ class PlayerActivity : BoundActivity() {
         val np = findViewById<NowPlayingView>(R.id.np)
         player = np
         np.setMoreListener { t -> showSongMenu(t.title, listOf(t), true, true) }
+        np.setPictureListener { barsMenu().show() }
         swipeDown = SwipeDownToClose(this)
         findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
         findViewById<View>(R.id.btn_queue).setOnClickListener { startActivity(Intent(this, QueueActivity::class.java)) }

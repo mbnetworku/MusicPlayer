@@ -45,6 +45,7 @@ class MiniPlayerView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         }
         findViewById<View>(R.id.mini_next).setOnClickListener { v ->
             Haptics.tap(v)
+            Motion.nudge(v, 4f)
             service?.next(true)
         }
         visibility = GONE
@@ -76,10 +77,10 @@ class MiniPlayerView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
             visibility = GONE
             return
         }
-        visibility = View.VISIBLE
-        title.text = t.title
-        artist.text = t.artist
-        play.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        Motion.setShown(this, true, 24f)
+        Motion.setText(title, t.title)
+        Motion.setText(artist, t.artist)
+        PlayPauseDrawable.show(play, playing)
         play.contentDescription = context.getString(if (playing) R.string.cd_pause else R.string.cd_play)
         // The bars are there only while the music plays: a paused mini player stays quiet.
         bars.visibility = if (playing) View.VISIBLE else View.GONE
@@ -88,7 +89,7 @@ class MiniPlayerView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         val key = t.artKey()
         if (key != shownArt) {
             shownArt = key
-            ArtLoader.get(context).load(t, art, ART_PX)
+            ArtLoader.get(context).loadSoftly(t, art, ART_PX)
         }
     }
 

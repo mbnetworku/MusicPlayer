@@ -110,6 +110,7 @@
             android:contentDescription="@string/cd_more"
             android:scaleType="center"
             android:src="@drawable/ic_more_horiz"
+            android:stateListAnimator="@animator/press"
             android:tint="@color/icon" />
     </LinearLayout>
 
@@ -166,19 +167,36 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <!-- A slim bar; the play button in the middle is bigger and stands out above and below it. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingTop="@dimen/ctl_vpad"
-            android:paddingEnd="12dp"
-            android:paddingBottom="@dimen/ctl_vpad"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:layout_marginBottom="10dp"
-            android:tag="glass:pill">
+            android:layout_marginBottom="6dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/ctl_vpad"
+            android:paddingBottom="@dimen/ctl_vpad">
+
+        <com.musicplayer.lite.ControlBarView
+            android:id="@+id/np_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ctl_bar"
+            android:layout_gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:tag="glass:pill" />
+
+        <LinearLayout
+            android:id="@+id/np_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:clipChildren="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
 
             <ImageButton
                 android:id="@+id/np_shuffle"
@@ -195,7 +213,8 @@
             <!-- As wide as the button itself, so that its circle is never cut; the others share the rest. -->
             <FrameLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:clipChildren="false">
 
                 <ImageButton
                     android:id="@+id/np_play"
@@ -208,6 +227,7 @@
                     android:tag="glass:pill"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_play"
+                    android:stateListAnimator="@animator/press_big"
                     android:tint="@color/icon" />
             </FrameLayout>
 
@@ -223,6 +243,7 @@
                 android:contentDescription="@string/cd_repeat"
                 android:src="@drawable/ic_repeat" />
         </LinearLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/np_volume_row"

@@ -4,6 +4,7 @@
          larger label did not fit, so the bottom of each label was cut off. The tabs keep the
          usual height as a minimum and grow when the icon and the label need more room. -->
     <style name="Tab">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">@dimen/tabbar_height</item>
@@ -23,6 +24,7 @@
     </style>
 
     <style name="TabNew">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">@dimen/n_tabbar_height</item>

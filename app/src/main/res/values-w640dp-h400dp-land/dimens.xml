@@ -21,8 +21,10 @@
     <dimen name="np_side_pad">14dp</dimen>
     <dimen name="np_art_pad">8dp</dimen>
     <dimen name="np_bars_height">90dp</dimen>
-    <dimen name="ctl_small">52dp</dimen>
-    <dimen name="ctl_mid">52dp</dimen>
+    <dimen name="ctl_bar">44dp</dimen>
+    <dimen name="ctl_light">19dp</dimen>
+    <dimen name="ctl_small">44dp</dimen>
+    <dimen name="ctl_mid">44dp</dimen>
     <dimen name="ctl_big">60dp</dimen>
     <dimen name="ctl_small_pad">7dp</dimen>
     <dimen name="ctl_mid_pad">4dp</dimen>

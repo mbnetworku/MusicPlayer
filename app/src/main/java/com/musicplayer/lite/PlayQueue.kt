@@ -78,6 +78,12 @@ class PlayQueue @JvmOverloads constructor(private val rnd: Random = Random()) {
 
     fun position(): Int = pos
 
+    /** The number of the playing song in the list it was started from, also while shuffle mixes the order. */
+    fun number(): Int {
+        val at = if (shuffle) indexOf(original, current()) else pos
+        return (if (at >= 0) at else pos) + 1
+    }
+
     fun tracks(): List<Track> = Collections.unmodifiableList(order)
 
     fun isShuffle(): Boolean = shuffle

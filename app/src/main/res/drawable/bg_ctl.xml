@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light under a pressed button of the player: a circle that stays inside the slim bar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple"
+    android:radius="@dimen/ctl_light" />

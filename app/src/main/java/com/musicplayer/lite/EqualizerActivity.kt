@@ -1,5 +1,6 @@
 package com.musicplayer.lite
 
+import android.animation.AnimatorInflater
 import android.content.Intent
 import android.media.audiofx.AudioEffect
 import android.os.Bundle
@@ -45,7 +46,7 @@ class EqualizerActivity : BoundActivity(), EqSliderView.Listener {
         }
 
         fun set(v: Int) {
-            seek.progress = v
+            seek.setProgress(v, Motion.on(seek))
             value.text = format.apply(v)
         }
     }
@@ -271,6 +272,7 @@ class EqualizerActivity : BoundActivity(), EqSliderView.Listener {
         chip.gravity = Gravity.CENTER
         chip.background = if (Appearance.glass(this)) Glass.chip(this) else getDrawable(R.drawable.bg_chip)
         chip.setPadding(dp(14), 0, dp(14), 0)
+        chip.stateListAnimator = AnimatorInflater.loadStateListAnimator(this, R.animator.press)
         if (onClick != null) chip.setOnClickListener(onClick)
         val lp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -305,10 +307,10 @@ class EqualizerActivity : BoundActivity(), EqSliderView.Listener {
             val levels = IntArray(fx.bandCount())
             for (b in levels.indices) {
                 levels[b] = fx.level(b)
-                sliders[b].setLevel(levels[b])
+                sliders[b].setLevel(levels[b], true)
                 bandValues[b].text = Fmt.db(levels[b])
             }
-            curve.setData(levels, fx.minLevel(), fx.maxLevel())
+            curve.setData(levels, fx.minLevel(), fx.maxLevel(), true)
             val selected = if (fx.preset() >= 0) fx.preset() else EqPresets.COUNT
             for (i in chips.indices) chips[i].isSelected = i == selected
             revealChip(chips[selected])
@@ -333,8 +335,8 @@ class EqualizerActivity : BoundActivity(), EqSliderView.Listener {
         val on = fx?.isEnabled() ?: return
         for (s in sliders) s.isEnabled = on
         curve.setActive(on)
-        bandRow.alpha = if (on) 1f else 0.5f
-        curve.alpha = if (on) 1f else 0.7f
+        Motion.fadeTo(bandRow, if (on) 1f else 0.5f)
+        Motion.fadeTo(curve, if (on) 1f else 0.7f)
         updateBars()
     }
 

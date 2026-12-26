@@ -39,7 +39,16 @@ class BackdropDrawable(c: Context) : Drawable() {
         /** Pictures are cropped to the window; covers are stretched. */
         val crop: Boolean,
         val plain: Boolean,
-    )
+    ) {
+        /** The few pixels of a cover, for mixing two covers; null for everything else. */
+        val pixels: IntArray? = if (bitmap == null || crop) null else {
+            IntArray(bitmap.width * bitmap.height).also { bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height) }
+        }
+    }
+
+    /** Two covers mixed while one changes into the other: drawing one picture is half the work of drawing two. */
+    private var mixed: Bitmap? = null
+    private var mixedPixels = IntArray(0)
 
     private val night: Boolean = Appearance.isNight(c)
     private val plainColor: Int = c.getColor(R.color.bg)
@@ -162,8 +171,29 @@ class BackdropDrawable(c: Context) : Drawable() {
     override fun draw(canvas: Canvas) {
         val b = bounds
         if (b.isEmpty) return
+        val next = incoming
+        val mix = if (next == null) null else mix(base, next)
+        if (mix != null) {
+            drawBitmap(canvas, b, mix, false, 255)
+            return
+        }
         drawLayer(canvas, b, base, 255)
-        incoming?.let { drawLayer(canvas, b, it, Math.round(255 * fade)) }
+        next?.let { drawLayer(canvas, b, it, Math.round(255 * fade)) }
+    }
+
+    /** The two covers as one picture, as far as the change has come; null when they cannot be mixed. */
+    private fun mix(from: Layer, to: Layer): Bitmap? {
+        val a = from.pixels ?: return null
+        val b = to.pixels ?: return null
+        val size = to.bitmap!!
+        if (a.size != b.size || from.bitmap!!.width != size.width) return null
+        if (mixedPixels.size != b.size) mixedPixels = IntArray(b.size)
+        val part = Math.round(256 * fade)
+        for (i in b.indices) mixedPixels[i] = mixColor(a[i], b[i], part)
+        val m = mixed?.takeIf { it.width == size.width && it.height == size.height }
+            ?: Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888).also { mixed = it }
+        m.setPixels(mixedPixels, 0, size.width, 0, 0, size.width, size.height)
+        return m
     }
 
     private fun drawLayer(canvas: Canvas, b: Rect, layer: Layer, alpha: Int) {
@@ -186,17 +216,22 @@ class BackdropDrawable(c: Context) : Drawable() {
             }
             return
         }
+        drawBitmap(canvas, b, bitmap, layer.crop, alpha)
+    }
+
+    /** Draws a blurred picture over the whole window, with the dark (or light) veil that keeps text readable. */
+    private fun drawBitmap(canvas: Canvas, b: Rect, bitmap: Bitmap, crop: Boolean, alpha: Int) {
         // A little larger than the window, so the blurred edge never shows.
         val growX = b.width() * 0.08f
         val growY = b.height() * 0.08f
         dst.set(b.left - growX, b.top - growY, b.right + growX, b.bottom + growY)
-        if (!layer.crop) {
+        if (!crop) {
             // The ambient colours drift slowly, a few percent in each direction, and never show an edge.
             val a = drift * 2 * Math.PI
             dst.offset(sin(a).toFloat() * b.width() * 0.035f, cos(a).toFloat() * b.height() * 0.025f)
         }
         bitmapPaint.alpha = alpha
-        if (layer.crop) {
+        if (crop) {
             cropTo(bitmap.width, bitmap.height, dst.width(), dst.height(), src)
             canvas.drawBitmap(bitmap, src, dst, bitmapPaint)
         } else {
@@ -264,6 +299,15 @@ class BackdropDrawable(c: Context) : Drawable() {
             val left = (bw - w) / 2
             val top = (bh - h) / 2
             out.set(left, top, left + w, top + h)
+        }
+
+        /** A colour between two solid colours: [part] of 256 is the second one. */
+        @JvmStatic
+        fun mixColor(a: Int, b: Int, part: Int): Int {
+            val rest = 256 - part
+            val redBlue = ((a and 0xFF00FF) * rest + (b and 0xFF00FF) * part) ushr 8 and 0xFF00FF
+            val green = ((a and 0xFF00) * rest + (b and 0xFF00) * part) ushr 8 and 0xFF00
+            return -0x1000000 or redBlue or green
         }
 
         // ---- blur ---------------------------------------------------------------------------

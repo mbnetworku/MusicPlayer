@@ -1,5 +1,6 @@
 package com.musicplayer.lite
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -22,7 +23,8 @@ class EqCurveView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private val accent: Int
     private val dim: Int
 
-    private var levels = IntArray(0)
+    private var levels = FloatArray(0)
+    private var animator: ValueAnimator? = null
     private var xs = FloatArray(2)
     private var ys = FloatArray(2)
     /** The curve shows +/- this many millibels; levels beyond it flatten against the edge. */
@@ -46,8 +48,13 @@ class EqCurveView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         area.style = Paint.Style.FILL
     }
 
-    fun setData(levelsMb: IntArray, minMb: Int, maxMb: Int) {
-        levels = levelsMb.clone()
+    /** Shows these levels; [smooth] lets the line glide there from the last ones. */
+    fun setData(levelsMb: IntArray, minMb: Int, maxMb: Int, smooth: Boolean = false) {
+        animator?.cancel()
+        animator = null
+        val from = levels
+        val to = FloatArray(levelsMb.size) { levelsMb[it].toFloat() }
+        if (smooth && from.size == to.size && Motion.on(this)) glide(from, to) else levels = to
         if (xs.size != levels.size + 2) {
             xs = FloatArray(levels.size + 2)
             ys = FloatArray(levels.size + 2)
@@ -56,23 +63,37 @@ class EqCurveView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         invalidate()
     }
 
+    /** Moves the line from one set of levels to the next. */
+    private fun glide(from: FloatArray, to: FloatArray) {
+        val a = ValueAnimator.ofFloat(0f, 1f)
+        a.duration = EqSliderView.GLIDE_MS
+        a.interpolator = Motion.SOFT
+        a.addUpdateListener {
+            val t = it.animatedValue as Float
+            levels = FloatArray(to.size) { i -> from[i] + (to[i] - from[i]) * t }
+            invalidate()
+        }
+        animator = a
+        a.start()
+    }
+
     fun setActive(on: Boolean) {
         active = on
         invalidate()
     }
 
-    private fun yFor(mb: Int): Float {
-        val t = (Fmt.clamp(mb, -span, span) + span) / (2f * span)
+    private fun yFor(mb: Float): Float {
+        val t = (mb.coerceIn(-span.toFloat(), span.toFloat()) + span) / (2f * span)
         return height - pad - t * (height - 2 * pad)
     }
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat()
-        val top = yFor(span)
-        val bottom = yFor(-span)
+        val top = yFor(span.toFloat())
+        val bottom = yFor(-span.toFloat())
         c.drawLine(0f, top, w, top, grid)
         c.drawLine(0f, bottom, w, bottom, grid)
-        val y0 = yFor(0)
+        val y0 = yFor(0f)
         c.drawLine(0f, y0, w, y0, zero)
 
         val n = levels.size

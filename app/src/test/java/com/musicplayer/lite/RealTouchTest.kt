@@ -332,7 +332,7 @@ class RealTouchTest {
     }
 
     @Test
-    fun swipingTheCoverChangesTheSongAndTappingDoesNot() {
+    fun swipingTheCoverChangesTheSongAndTappingChoosesTheMovingBars() {
         loadLibrary()
         service.playQueue(Library.get(app).tracks(), 1, false)
         TestMedia.idle()
@@ -348,8 +348,19 @@ class RealTouchTest {
         val y = at[1] + art.height / 2f
         val before = service.currentTrack()!!.id
 
-        tapAt(a, at[0] + art.width * 0.85f, y)
-        assertEquals("a tap on the cover changes nothing", before, service.currentTrack()!!.id)
+        for (swiping in booleanArrayOf(true, false)) {   // a tap works with the swipe switched off, too
+            Prefs.get(app).setCoverSwipe(swiping)
+            Prefs.get(app).setBarStyle(EqBarsView.STYLE_BARS)
+            tapAt(a, at[0] + art.width * 0.85f, y)
+            assertEquals("a tap on the cover does not change the song", before, service.currentTrack()!!.id)
+            val menu = openDialog()
+            assertNotNull("it opens the chooser for the moving bars", menu)
+            clickRowOf(findText(menu!!.window!!.decorView, app.getString(R.string.bar_style_floating))!!)
+            TestMedia.idle()
+            assertEquals(EqBarsView.STYLE_FLOATING, Prefs.get(app).barStyle())
+            assertNull("a choice closes it", openDialog())
+        }
+        Prefs.get(app).setCoverSwipe(true)
 
         val mid = at[0] + art.width / 2f
         swipe(a, mid, mid - 300f, y)

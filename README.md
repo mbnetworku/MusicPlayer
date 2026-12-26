@@ -15,7 +15,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 <a href="https://github.com/mbnetworku/MusicPlayer/releases/latest"><img src="https://img.shields.io/github/v/release/mbnetworku/MusicPlayer?label=version&color=E5202B&style=for-the-badge" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 and newer">
-<img src="https://img.shields.io/badge/APK-265%20KB-555555?style=for-the-badge" alt="APK size 265 KB">
+<img src="https://img.shields.io/badge/APK-293%20KB-555555?style=for-the-badge" alt="APK size 293 KB">
 <a href="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml"><img src="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml/badge.svg" alt="Build status" height="28"></a>
 
 <br><br>
@@ -28,8 +28,8 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.6.0**, 26 December 2026 · [what's new](#whats-new) |
-| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 265 KB · Android 8.0 or newer |
+| **Latest version** | **3.6.1**, 26 December 2026 · [what's new](#whats-new) |
+| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 293 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
 **Install it in three steps**
@@ -42,10 +42,12 @@ Good to know:
 
 * **Updates install over the old app and keep your settings.** Every version from 1.7.1 is signed with the owner's own private key. The app also offers new versions itself, with a pop-up while you use it.
 * **Versions before 1.7.1 used a different test key.** If you still have one, uninstall it once and install the latest version. After that, updates install over it.
-* It is a young app, checked by 437 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
+* It is a young app, checked by 472 automated tests, but not yet tried on many real phones and car stereos. See [Status and limits](#status-and-limits).
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**3.6.1**: five new looks for the moving bars on the song's picture (Floating, Bubbles, Glow, Reflect and Line): tap the picture to choose. The song list goes along with the playing song and shows its number. On wide screens the equalizer and Settings buttons are in the player, and its button bar is slimmer. Everything moves softly. A USB drive that Android lost, for example after the car was off, is looked for again by the app.
 
 **3.6.0**: text and buttons take their size from your device, so they are easy to read on a small car screen, and Settings has a **Text size** choice. There is a soft black like the YouTube app and a clean white theme. Round buttons and switches everywhere. The ambient glow is on from the start and fades into the black or white page. A TV remote can reach Play all and Shuffle. The line for resizing the player is gone.
 
@@ -111,7 +113,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.6.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.6.0)** (latest) | 2026-12-26 | Sizes that fit your device, a Text size choice, new black and white themes, round buttons everywhere. |
+| **[3.6.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.6.1)** (latest) | 2026-12-26 | Five new looks for the moving bars, a list that follows the playing song, soft movements, USB drives found again. |
+| [3.6.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.6.0) | 2026-12-26 | Sizes that fit your device, a Text size choice, new black and white themes, round buttons everywhere. |
 | [3.5.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.5.0) | 2026-12-26 | TV remote, matching glass buttons, a player you can drag to any width, more equalizer presets. |
 | [3.4.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.4) | 2026-11-19 | A more compact car screen; two USB drives are numbered. |
 | [3.4.3](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.3) | 2026-11-19 | The volume slider follows the car's volume and is easy to drag. |
@@ -152,7 +155,7 @@ Versions 1.0.0 to 1.7.0 were test builds signed with a different key. They are o
 * **It looks like Apple Music.** Soft black or white pages, large titles, round glass buttons and a floating tab bar, with see-through Liquid Glass panels.
 * **It plays every folder.** Songs, Folders, Albums, Artists and Favorites, including music on an SD card or a USB drive.
 * **You control it with your fingers.** Swipe the cover to change song. Drag the player down to close it. Sort the list your way.
-* **The equalizer moves.** Moving bars on the song that plays, in four designs (or none at all), and the equalizer of your phone is one tap away.
+* **The equalizer moves.** Moving bars on the song that plays, in nine designs (or none at all), and the equalizer of your phone is one tap away.
 * **Your phone vibrates with the bass.** An option, off until you turn it on.
 * **It updates itself.** A pop-up tells you when a new version is out.
 * **It is tiny.** Small, written in Kotlin, no outside libraries, no ads, no account.
@@ -223,7 +226,7 @@ The app remembers your queue and position and carries on where you left off.
 <details>
 <summary><b>The player</b></summary>
 
-* The cover colours the screen when the ambient background is on. Moving bars over the cover show the music in one of four designs, or you can turn them off.
+* The cover colours the screen when the ambient background is on. Moving bars over the cover show the music in one of nine designs, or you can turn them off. Tap the cover to choose.
 * **Swipe the cover** left or right to change song. The cover follows your finger and the next one slides in. You can turn this off in Settings.
 * **Drag the player down** to close it. The sliders keep their own drag.
 * A **volume slider** with speaker icons follows the phone's music volume.
@@ -236,7 +239,7 @@ The app remembers your queue and position and carries on where you left off.
 
 * The **Equalizer** screen reads and controls the equalizer built into your phone (best effort: many devices do not let an app see it, and the screen then says so).
 * The **moving bars** on the playing song and on the cover are an animation made to look like a spectrum. They are not measured from the sound, so the app needs no microphone permission.
-* **Equalizer design** in Settings: **Bars**, **Dots**, **Mirror**, **Wave** or **None**. It changes the bars everywhere. **None** turns the moving bars off on the cover, in the mini player and in the lists. The equalizer button is always in the top corner, and it stays as a still picture.
+* **Equalizer design**: **Bars**, **Floating**, **Bubbles**, **Dots**, **Glow**, **Mirror**, **Reflect**, **Wave**, **Line** or **None**. Tap the cover in the player to choose, or use Settings. It changes the bars everywhere. **None** turns the moving bars off on the cover, in the mini player and in the lists. The equalizer button is always there, and it stays as a still picture.
 
 </details>
 
@@ -272,7 +275,7 @@ The app remembers your queue and position and carries on where you left off.
 | Appearance | Text size | Automatic, Normal, Large or Largest. |
 | Appearance | Ambient background | Colours from the song fill the background. |
 | Background | Tiles | White or black, the cover, your picture, or your wallpaper. |
-| Equalizer design | Tiles | Bars, Dots, Mirror, Wave or None. |
+| Equalizer design | Tiles | Bars, Floating, Bubbles, Dots, Glow, Mirror, Reflect, Wave, Line or None. |
 | Playing | Vibration | A short buzz on taps. |
 | Playing | Vibrate with the music | The phone buzzes with the bass. |
 | Playing | Swipe the cover to change song | Swipe left for next, right for previous. |
@@ -319,8 +322,9 @@ The app remembers your queue and position and carries on where you left off.
 
 ## Status and limits
 
-* **Checked:** 437 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
-* Version 3.6.0 was tried on one Android 12 TV box, in both designs, in black and in white.
+* **Checked:** 472 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* Version 3.6.1 was tried on one Android 12 TV box, in the Simple look in black. The Glass look and the white theme were last tried there with 3.6.0.
+* The search for a lost USB drive was tried on that TV box by disconnecting a drive and connecting it again. It is not yet confirmed in a car.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).

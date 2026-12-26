@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -96,7 +97,41 @@ class ArtLoader private constructor(private val app: Context) {
             }
             cache.put(key, b)
             main.post {
-                if (key == view.getTag(R.id.tag_art)) view.setImageBitmap(b)
+                if (key == view.getTag(R.id.tag_art)) CoverFade.show(view, BitmapDrawable(view.resources, b))
+            }
+        }
+    }
+
+    /**
+     * For the player: the old cover changes softly into the new one. The placeholder comes only when the new
+     * cover takes long, or when the song has none. [put] shows a cover in its own way instead.
+     */
+    fun loadSoftly(t: Track, view: ImageView, px: Int, put: (Drawable) -> Unit = { CoverFade.show(view, it) }) {
+        if (!Motion.on(view) || view.drawable == null) {
+            load(t, view, px)
+            return
+        }
+        val key = t.artKey() + "@" + px
+        view.setTag(R.id.tag_art, key)
+        val hit = cache.get(key)
+        if (hit != null) {
+            put(BitmapDrawable(view.resources, hit))
+            return
+        }
+        if (missing.contains(key)) {
+            put(placeholder(t.artKey()))
+            return
+        }
+        val plain = Runnable { if (key == view.getTag(R.id.tag_art)) put(placeholder(t.artKey())) }
+        main.postDelayed(plain, PATIENCE_MS)
+        pool.execute {
+            if (key != view.getTag(R.id.tag_art)) return@execute
+            val b = decode(t, px)
+            if (b == null) missing.add(key) else cache.put(key, b)
+            main.post {
+                main.removeCallbacks(plain)
+                if (b == null) plain.run()
+                else if (key == view.getTag(R.id.tag_art)) put(BitmapDrawable(view.resources, b))
             }
         }
     }
@@ -157,7 +192,7 @@ class ArtLoader private constructor(private val app: Context) {
     }
 
     private fun decode(t: Track, px: Int): Bitmap? {
-        if (Build.VERSION.SDK_INT >= 29) {
+        if (Build.VERSION.SDK_INT >= 29 && !t.isFile()) {
             return try {
                 sharper(t, app.contentResolver.loadThumbnail(t.uri(), Size(px, px), null), px)
             } catch (e: Exception) {
@@ -195,6 +230,9 @@ class ArtLoader private constructor(private val app: Context) {
     }
 
     companion object {
+        /** How long the old cover stays while the new one is read, before the plain picture comes. */
+        private const val PATIENCE_MS = 250L
+
         private val PALETTE = arrayOf(
             intArrayOf(0xFF3A2A12.toInt(), 0xFF6B4A12.toInt()),
             intArrayOf(0xFF12323A.toInt(), 0xFF1F5A66.toInt()),

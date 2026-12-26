@@ -30,6 +30,10 @@ object TestMedia {
     @JvmField
     val EXTRA: MutableList<Array<Any>> = ArrayList()
 
+    /** True while the fake MediaStore lists nothing at all (cleared by [resetSingletons]). */
+    @JvmField
+    var HIDDEN = false
+
     /** The ids of the songs the fake MediaStore was asked to delete. */
     @JvmField
     val DELETED: MutableList<Long> = ArrayList()
@@ -42,7 +46,7 @@ object TestMedia {
         ): Cursor {
             val columns = projection!!
             val c = MatrixCursor(columns)
-            for (s in SONGS.toList() + EXTRA) {
+            for (s in if (HIDDEN) emptyList() else SONGS.toList() + EXTRA) {
                 c.addRow(Array(columns.size) { value(columns[it], s) })
             }
             return c
@@ -89,6 +93,7 @@ object TestMedia {
     fun resetSingletons() {
         DELETED.clear()
         EXTRA.clear()
+        HIDDEN = false
         EqBarsView.resetClock()
         Diag.reset()
         PlayerWidget.forgetPublished()
@@ -106,6 +111,7 @@ object TestMedia {
     /** Grants the audio permission and installs the fake provider. */
     @JvmStatic
     fun install(app: Application) {
+        PlaybackService.worker = java.util.concurrent.Executor { it.run() }   // at once, so that nothing runs on after a test
         resetSingletons()
         shadowOf(app).grantPermissions(Library.audioPermission())
         Robolectric.setupContentProvider(Provider::class.java, MediaStore.AUTHORITY)

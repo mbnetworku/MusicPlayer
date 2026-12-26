@@ -48,7 +48,7 @@ object TvSupport {
             } else if (now != null && now !is ScrollView && now !is EditText) {   // no choice of its own, or has a cursor
                 marked = now
                 before = now.foreground
-                now.foreground = now.context.getDrawable(R.drawable.glass_pill_focus)
+                now.foreground = now.context.getDrawable(R.drawable.glass_pill_focus)?.also { Motion.fadeIn(it) }
             }
         }
         window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener(listener)
@@ -150,6 +150,13 @@ object TvSupport {
         list.setSelectionFromTop(first, list.getChildAt(first - list.firstVisiblePosition)?.top ?: 0)
     }
 
+    /** Before the list moves to another song: takes the remote back from Play all or Shuffle, which scroll away. */
+    fun backToList(list: ListView) {
+        if (!isTv(list.context) || !list.hasFocus() || list.isFocused) return
+        chooseTitle(list, false)
+        list.requestFocus()
+    }
+
     /** True when the list starts with a title block that has Play all and Shuffle. */
     private fun hasButtons(list: ListView): Boolean {
         val title = (list.adapter as? RowAdapter)?.takeIf { it.count > 0 }?.getItem(0) ?: return false
@@ -195,7 +202,11 @@ object TvSupport {
             override fun onGlobalLayout() {
                 if (list.count == 0 || list.childCount == 0) return
                 list.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                list.post { toSongs(list) }
+                list.post {
+                    val chosen = list.selectedItemPosition
+                    // The playing song may be chosen already; else the first song on the screen.
+                    if (chosen > 0 && list.adapter.isEnabled(chosen)) list.requestFocus() else toSongs(list)
+                }
             }
         })
     }

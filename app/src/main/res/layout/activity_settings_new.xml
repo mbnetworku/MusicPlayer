@@ -462,40 +462,12 @@
                         android:layout_weight="1"
                         android:text="@string/set_bar_style" />
                 </LinearLayout>
-                <RadioGroup
+                <com.musicplayer.lite.BarStylePicker
                     android:id="@+id/bar_style_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:layout_marginBottom="6dp"
-                    android:orientation="horizontal">
-
-                    <RadioButton
-                        android:id="@+id/bar_style_bars"
-                        style="@style/TileRadio"
-                        android:drawableTop="@drawable/ic_style_bars"
-                        android:text="@string/bar_style_bars" />
-                    <RadioButton
-                        android:id="@+id/bar_style_dots"
-                        style="@style/TileRadio"
-                        android:drawableTop="@drawable/ic_style_dots"
-                        android:text="@string/bar_style_dots" />
-                    <RadioButton
-                        android:id="@+id/bar_style_mirror"
-                        style="@style/TileRadio"
-                        android:drawableTop="@drawable/ic_style_mirror"
-                        android:text="@string/bar_style_mirror" />
-                    <RadioButton
-                        android:id="@+id/bar_style_wave"
-                        style="@style/TileRadio"
-                        android:drawableTop="@drawable/ic_style_wave"
-                        android:text="@string/bar_style_wave" />
-                    <RadioButton
-                        android:id="@+id/bar_style_none"
-                        style="@style/TileRadio"
-                        android:drawableTop="@drawable/ic_style_none"
-                        android:text="@string/bar_style_none" />
-                </RadioGroup>
+                    android:layout_marginBottom="6dp" />
 
                 <TextView
                     style="@style/SettingSub"

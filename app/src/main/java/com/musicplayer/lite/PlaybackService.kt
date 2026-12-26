@@ -31,7 +31,10 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.widget.Toast
+import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 /**
  * Plays the queue. Runs in the foreground while music is playing so the system
@@ -67,6 +70,7 @@ class PlaybackService : Service() {
 
     private var player: MediaPlayer? = null
     /** Bumped for every new player so late callbacks from an old one are ignored. */
+    @Volatile
     private var generation = 0
     private var prepared = false
     private var playing = false
@@ -79,6 +83,8 @@ class PlaybackService : Service() {
     /** A playback notification is on screen (so it must be kept up to date). */
     private var notificationShown = false
     private var restored = false
+    /** Some songs of the saved queue were not in the library: their drive may still come. */
+    private var partial = false
     private var pendingSeek = 0
     private var errorStreak = 0
     private var art: Bitmap? = null
@@ -123,6 +129,38 @@ class PlaybackService : Service() {
 
         // Bring back the last queue (paused, at the saved position) once the library is known.
         library.whenLoaded { restoreQueue() }
+        library.addListener(libraryListener)
+        library.drives().addListener(driveListener)
+    }
+
+    /** Songs came back, for example with a USB drive: the last queue may be complete only now. */
+    private val libraryListener = Library.Listener {
+        if (player == null && !queueSavePending && (queue.size() == 0 || partial)) {
+            restored = false
+            restoreQueue()
+        }
+    }
+
+    /** The drive with the playing song goes away: let go of the file, or Android cannot bring the drive back. */
+    private val driveListener = Drives.Listener { path ->
+        val t = queue.current()
+        if (t != null && player != null && Drives.isOn(t.dir, File(path))) waitForDrive(t, position())
+    }
+
+    /** Stops at this place of the song, paused. Play goes on from here when the drive is back. */
+    private fun waitForDrive(t: Track, at: Int) {
+        releasePlayer()
+        wantPlay = false
+        playing = false
+        pausedByFocus = false
+        pendingSeek = at
+        prefs.saveProgress(t.id, at)
+        main.removeCallbacks(saveTick)
+        unregisterNoisy()
+        abandonFocus()
+        updateSession()
+        postNotification()
+        notifyChanged()
     }
 
     override fun onBind(intent: Intent?): IBinder = binder
@@ -155,6 +193,8 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         saveQueueNow()   // before the timers are cleared: a change that waits must not be lost
+        library.removeListener(libraryListener)
+        library.drives().removeListener(driveListener)
         main.removeCallbacksAndMessages(null)
         saveProgress()
         releasePlayer()
@@ -442,8 +482,13 @@ class PlaybackService : Service() {
     private var triedFor = -1L
     /** The way that worked after another had failed: it goes first from then on (this radio needs it). */
     private var preferredWay = WAY_URI
-    /** The app reads the file itself: this is the source. It is closed when the player is released. */
-    private var streamSource: MediaDataSource? = null
+    /** The file that the app itself reads for the player (only one of the ways to open a song needs it). */
+    private class SongFile {
+        @Volatile
+        var source: MediaDataSource? = null
+    }
+
+    private var songFile: SongFile? = null
     /** A message to show the user that "All files access" may fix this. Taken once by the library screen. */
     private var allFilesHint = false
 
@@ -463,7 +508,8 @@ class PlaybackService : Service() {
             return
         }
         val gen = ++generation
-        loadArt(t, gen)
+        // The cover for the notification can wait until the player's own movements are done.
+        main.postDelayed({ if (gen == generation) loadArt(t, gen) }, ART_PAUSE_MS)
         val way = chooseWay(t)
         nextWay = 0
         wayNow = way
@@ -485,26 +531,37 @@ class PlaybackService : Service() {
                 onError(gen, what, extra)
                 true
             }
-            when (way) {
-                WAY_PATH -> mp.setDataSource(t.path())
-                WAY_STREAM -> {
-                    val src = openStream(t)
-                    streamSource = src
-                    mp.setDataSource(src)
-                }
-                else -> mp.setDataSource(applicationContext, t.uri())
-            }
-            mp.prepareAsync()
-            timeoutGeneration = gen
-            main.removeCallbacks(prepareTimeout)
-            main.postDelayed(prepareTimeout, PREPARE_TIMEOUT_MS.toLong())
         } catch (e: Exception) {
             onError(gen, WHY_OPEN, 0)
             return
         }
+        val file = SongFile()
+        songFile = file
+        timeoutGeneration = gen
+        main.removeCallbacks(prepareTimeout)
+        main.postDelayed(prepareTimeout, PREPARE_TIMEOUT_MS.toLong())
+        worker.execute { open(mp, file, t, way, gen) }
         updateSession()
         postNotification()
         notifyChanged()
+    }
+
+    /**
+     * Opens the song for its player. A USB drive or a slow card can take a while, so this is done beside the
+     * main thread; [close] waits for its turn on the same thread, so a player is never closed while it opens.
+     */
+    private fun open(mp: MediaPlayer, file: SongFile, t: Track, way: Int, gen: Int) {
+        if (gen != generation) return   // another song was chosen already
+        try {
+            when (way) {
+                WAY_PATH -> mp.setDataSource(t.path())
+                WAY_STREAM -> mp.setDataSource(openStream(t).also { file.source = it })
+                else -> mp.setDataSource(applicationContext, t.uri())
+            }
+            mp.prepareAsync()
+        } catch (e: Exception) {
+            main.post { onError(gen, WHY_OPEN, 0) }
+        }
     }
 
     private fun onPrepared(gen: Int) {
@@ -634,6 +691,12 @@ class PlaybackService : Service() {
         main.removeCallbacks(prepareTimeout)
         val wasLoading = !prepared
         val failed = queue.current()
+        if (failed != null && library.drives().isGone(failed)) {
+            // Not the song's fault: its drive is away (the car was switched off). Stay at this song.
+            if (wantPlay && wasLoading) Toast.makeText(this, R.string.toast_drive_gone, Toast.LENGTH_SHORT).show()
+            waitForDrive(failed, if (pendingSeek > 0) pendingSeek else prefs.queuePosition())
+            return
+        }
         releasePlayer()
         playing = false
         prepared = false
@@ -773,26 +836,35 @@ class PlaybackService : Service() {
         main.removeCallbacks(prepareTimeout)
         generation++
         val old = player
+        val file = songFile
         player = null
+        songFile = null
         prepared = false
         if (old != null) {
             old.setOnPreparedListener(null)
             old.setOnCompletionListener(null)
             old.setOnErrorListener(null)
             try {
-                old.reset()
+                old.setVolume(0f, 0f)   // silent at once; closing it can take a moment
             } catch (ignored: IllegalStateException) {
-                // nothing to reset
+                // it was not playing
             }
-            old.release()
         }
-        streamSource?.let {
-            try {
-                it.close()
-            } catch (ignored: IOException) {
-                // already closed
-            }
-            streamSource = null
+        if (old != null || file != null) worker.execute { close(old, file) }
+    }
+
+    /** Closes a finished player and the file it read from. Slow on some devices, so not on the main thread. */
+    private fun close(old: MediaPlayer?, file: SongFile?) {
+        try {
+            old?.reset()
+        } catch (ignored: IllegalStateException) {
+            // nothing to reset
+        }
+        old?.release()
+        try {
+            file?.source?.close()
+        } catch (ignored: IOException) {
+            // already closed
         }
     }
 
@@ -1091,6 +1163,7 @@ class PlaybackService : Service() {
     private val queueSave = Runnable { saveQueueNow() }
 
     private fun queueChanged() {
+        partial = false   // from here on it is the queue the user made
         // Many changes in a row (dragging songs, adding a few albums) are written once, a moment later.
         queueSavePending = true
         main.removeCallbacks(queueSave)
@@ -1105,11 +1178,15 @@ class PlaybackService : Service() {
         queueSavePending = false
         val t = queue.current()
         prefs.saveQueue(queue.tracks(), t?.id ?: -1, queue.isShuffle(), queue.repeat())
+        prefs.setQueuePath(t?.path())
     }
 
     /** A different track became current: remember it at 0:00 without rewriting the id list. */
     private fun queueProgressChanged() {
-        queue.current()?.let { prefs.saveProgress(it.id, 0) }
+        queue.current()?.let {
+            prefs.saveProgress(it.id, 0)
+            prefs.setQueuePath(it.path())
+        }
     }
 
     private fun saveProgress() {
@@ -1126,7 +1203,8 @@ class PlaybackService : Service() {
     private fun restoreQueue() {
         if (restored) return
         restored = true
-        if (queue.size() > 0) return
+        if (queue.size() > 0 && !partial) return
+        partial = false
         val ids = prefs.queueIds()
         if (ids.isEmpty()) return
         val currentId = prefs.queueCurrent()
@@ -1137,7 +1215,15 @@ class PlaybackService : Service() {
             if (id == currentId && current < 0) current = list.size
             list.add(t)
         }
-        if (list.isEmpty()) return
+        if (list.isEmpty()) {
+            // The drive was read again and its songs have new ids: go on in the folder of the last song.
+            val last = library.byPath(prefs.queuePath()) ?: return
+            FolderTree.find(library.folderRoot(), last.dir)?.let { list.addAll(it.tracks) }
+            current = list.indexOf(last)
+            if (current < 0) return
+        } else {
+            partial = list.size < ids.size
+        }
         queue.restore(list, maxOf(0, current), prefs.queueShuffle(), prefs.queueRepeat())
         pendingSeek = if (current >= 0) prefs.queuePosition() else 0
         queue.current()?.let { loadArt(it, generation) }
@@ -1152,6 +1238,13 @@ class PlaybackService : Service() {
     }
 
     companion object {
+        /** Opens and closes the songs one after the other, beside the work of the screen. */
+        @JvmStatic
+        var worker: Executor = Executors.newSingleThreadExecutor()
+
+        /** How long after a new song its cover is given to the notification, the lock screen and the widget. */
+        private const val ART_PAUSE_MS = 400L
+
         const val ACTION_PLAY_PAUSE = "com.musicplayer.lite.PLAY_PAUSE"
         const val ACTION_NEXT = "com.musicplayer.lite.NEXT"
         const val ACTION_PREVIOUS = "com.musicplayer.lite.PREVIOUS"

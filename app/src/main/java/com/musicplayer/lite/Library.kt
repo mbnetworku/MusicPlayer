@@ -4,14 +4,17 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.ContentObserver
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
+import java.io.File
 import java.text.Collator
 import java.util.Collections
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -44,6 +47,8 @@ class Library private constructor(private val app: Context) {
         var artists: List<Group> = Collections.emptyList()
         var root: FolderTree.Node = FolderTree.Node("", "", null)
         var folders = 0
+        /** Android's music library did not answer. */
+        var failed = false
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -58,6 +63,15 @@ class Library private constructor(private val app: Context) {
     private var loading = false
     private var dirty = false
 
+    /** Run after the next load that has seen everything up to now. */
+    private val afterLoad = ArrayList<Runnable>()
+    private var loadedAt = 0L
+    private var failures = 0
+
+    /** Songs on a drive that Android does not list, found by the app itself: by the path of the drive. */
+    private val ownFiles = ConcurrentHashMap<String, List<Track>>()
+    private val drives = Drives(app, this)
+
     /** Ids of rows that could not be opened. The player tries their twins instead. */
     private val unplayable = HashSet<Long>()
 
@@ -65,16 +79,29 @@ class Library private constructor(private val app: Context) {
         // New files, a USB stick or an SD card being scanned: refresh shortly after.
         app.contentResolver.registerContentObserver(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, object : ContentObserver(main) {
-                override fun onChange(selfChange: Boolean) {
-                    // Wait until the changes calm down, but never longer than MAX_CHANGE_WAIT_MS in all.
-                    val now = SystemClock.elapsedRealtime()
-                    if (firstChangeAt == 0L) firstChangeAt = now
-                    val left = firstChangeAt + MAX_CHANGE_WAIT_MS - now
-                    main.removeCallbacks(delayedRefresh)
-                    main.postDelayed(delayedRefresh, maxOf(0L, minOf(CHANGE_QUIET_MS, left)))
+                override fun onChange(selfChange: Boolean) = refreshSoon()
+            })
+        // A drive that comes back with the same songs changes no song, only the drive itself ("content://media/abcd-1234").
+        app.contentResolver.registerContentObserver(
+            Uri.parse("content://" + MediaStore.AUTHORITY), true, object : ContentObserver(main) {
+                override fun onChange(selfChange: Boolean, uri: Uri?) {
+                    if (uri != null && uri.pathSegments.size <= 1) refreshSoon()
                 }
             })
+        drives.watch()
     }
+
+    /** Loads again when the changes calm down, but never waits longer than MAX_CHANGE_WAIT_MS in all. */
+    private fun refreshSoon() {
+        val now = SystemClock.elapsedRealtime()
+        if (firstChangeAt == 0L) firstChangeAt = now
+        val left = firstChangeAt + MAX_CHANGE_WAIT_MS - now
+        main.removeCallbacks(delayedRefresh)
+        main.postDelayed(delayedRefresh, maxOf(0L, minOf(CHANGE_QUIET_MS, left)))
+    }
+
+    /** The SD cards and USB drives. */
+    fun drives(): Drives = drives
 
     // ---- access (main thread) -----------------------------------------------
 
@@ -115,10 +142,25 @@ class Library private constructor(private val app: Context) {
         }
     }
 
+    /** The paths Android already lists. Files the app found by itself are left out: Android can still take them up. */
     fun knownPaths(): MutableSet<String> {
         val s = HashSet<String>(data.tracks.size * 2)
-        for (t in data.tracks) s.add(t.path())
+        for (t in data.tracks) if (!t.isFile()) s.add(t.path())
         return s
+    }
+
+    /** True when the list has a song from the drive at [root]. */
+    fun hasSongsOn(root: File): Boolean = data.tracks.any { Drives.isOn(it.dir, root) }
+
+    /** The songs the app found on a drive by itself. They are listed until Android lists them. From any thread. */
+    fun setOwnFiles(root: File, songs: List<Track>) {
+        ownFiles[root.path] = songs
+        main.post { refresh() }
+    }
+
+    /** Tells the screens to look again, although the songs are the same. */
+    fun tellListeners() {
+        for (l in ArrayList(listeners)) l.onLibraryChanged()
     }
 
     fun addListener(l: Listener) {
@@ -145,6 +187,17 @@ class Library private constructor(private val app: Context) {
 
     // ---- loading ------------------------------------------------------------
 
+    /** Loads the list again and then runs [r], when the list is surely newer than this call. */
+    fun refreshThen(r: Runnable) {
+        afterLoad.add(r)
+        refresh()
+    }
+
+    /** Loads the list again when the last load is longer ago than this. */
+    fun refreshIfOlder(ms: Long) {
+        if (loaded && SystemClock.elapsedRealtime() - loadedAt > ms) refresh()
+    }
+
     fun refresh() {
         if (loading) {
             dirty = true
@@ -162,8 +215,15 @@ class Library private constructor(private val app: Context) {
                 // A reload that found the same songs changes nothing, so the screen is not redrawn
                 // (a USB drive that keeps announcing changes made the list blink).
                 RELOADS.incrementAndGet()
-                val same = loaded && sameTracks(data.tracks, s.tracks)
-                if (!same) {
+                loadedAt = SystemClock.elapsedRealtime()
+                // No answer from Android (just after the car starts, for example): keep the list and try again.
+                val again = s.failed && hasPermission(app) && failures++ < MAX_FAILURES
+                if (!s.failed) failures = 0
+                val nothingNew = s.failed && loaded && s.tracks.isEmpty()
+                val same = loaded && (nothingNew || sameTracks(data.tracks, s.tracks))
+                if (nothingNew) {
+                    // the list stays as it is
+                } else if (!same) {
                     data = s
                 } else {
                     // The list is the same, but a second row of a song may have come or gone (a USB drive
@@ -178,7 +238,14 @@ class Library private constructor(private val app: Context) {
                 val run = ArrayList(waiting)
                 waiting.clear()
                 for (r in run) r.run()
-                if (dirty) refresh()
+                if (dirty) {
+                    refresh()
+                    return@post
+                }
+                val then = ArrayList(afterLoad)
+                afterLoad.clear()
+                for (r in then) r.run()
+                if (again) main.postDelayed(delayedRefresh, FAILURE_PAUSE_MS)
             }
         }
     }
@@ -213,8 +280,9 @@ class Library private constructor(private val app: Context) {
         try {
             val c = app.contentResolver.query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection, selection, null, null,
-            ) ?: return s
-            c.use {
+            )
+            if (c == null) s.failed = true
+            c?.use {
                 val iId = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                 val iTitle = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                 val iArtist = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
@@ -264,9 +332,11 @@ class Library private constructor(private val app: Context) {
                 }
             }
         } catch (e: RuntimeException) {
-            // No permission yet, or the provider is not ready: show an empty library.
-            return s
+            // No permission yet, or the provider is not ready.
+            s.failed = true
         }
+        addOwnFiles(out)
+        if (s.failed && out.isEmpty()) return s   // an empty library, for now
 
         val coll = Collator.getInstance()
         coll.strength = Collator.PRIMARY
@@ -298,6 +368,19 @@ class Library private constructor(private val app: Context) {
         s.root = FolderTree.build(out)
         s.folders = FolderTree.countFolders(s.root)
         return s
+    }
+
+    /** Adds the songs that only the app found, as long as their files are there and Android does not list them. */
+    private fun addOwnFiles(out: MutableList<Track>) {
+        if (ownFiles.isEmpty()) return
+        // Compared without the name of the drive: some radios show one drive under two names.
+        val listed = out.mapTo(HashSet()) { belowMounts(it.path()).substringAfter('/') }
+        for ((root, songs) in ownFiles) {
+            for (t in songs) {
+                val inside = t.path().substring(root.length + 1)
+                if (inside !in listed && File(t.path()).exists()) out.add(t)
+            }
+        }
     }
 
     /**
@@ -383,6 +466,10 @@ class Library private constructor(private val app: Context) {
         private const val MAX_CHANGE_WAIT_MS = 10_000L
         private const val CHANGE_QUIET_MS = 1500L
 
+        /** When Android's music library does not answer, it is asked this often again, with this pause. */
+        private const val MAX_FAILURES = 5
+        private const val FAILURE_PAUSE_MS = 3000L
+
         /** How many reloads have finished, also those that found nothing new. For the tests. */
         @JvmField
         val RELOADS = AtomicInteger()
@@ -441,15 +528,16 @@ class Library private constructor(private val app: Context) {
          * /mnt/media_rw/ABCD-1234/x and /mnt/usb/ABCD-1234/x all become "ABCD-1234/x".
          */
         @JvmStatic
-        fun sameFileKey(dir: String?, file: String, durationMs: Int): String {
-            var d = dir ?: ""
+        fun sameFileKey(dir: String?, file: String, durationMs: Int): String =
+            belowMounts(dir ?: "") + "/$file#$durationMs"
+
+        /** A path without the place where Android hangs in its drives: it starts with the name of the drive. */
+        @JvmStatic
+        fun belowMounts(path: String): String {
             for (prefix in arrayOf("/mnt/media_rw/", "/storage/", "/mnt/usb/", "/mnt/")) {
-                if (d.startsWith(prefix)) {
-                    d = d.substring(prefix.length)
-                    break
-                }
+                if (path.startsWith(prefix)) return path.substring(prefix.length)
             }
-            return "$d/$file#$durationMs"
+            return path
         }
 
         private fun fallbackDir(relative: String?, volume: String?): String {

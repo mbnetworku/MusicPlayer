@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tile of the chooser for the moving bars: like bg_tile, with the ring on the chosen (activated) one. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/choice_on" />
+            <stroke android:width="2dp" android:color="?attr/appAccentFill" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/choice" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</selector>

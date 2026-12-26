@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -18,6 +19,7 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -36,14 +38,23 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
 
     private var service: PlaybackService? = null
     private var moreListener: MoreListener? = null
+    /** What a tap on the song's picture does. */
+    private var pictureListener: Runnable? = null
     private var dragging = false
     private var shownArt = ""
+    /** When Next or Previous was pressed (0: not lately), and which of the two. */
+    private var turnedAt = 0L
+    private var turnForward = true
+    /** The new cover is being read and will slide in. */
+    private var coverComing = false
     /** The song on screen: the heart belongs to it. */
     private var shown: Track? = null
     private val favoritesListener = Favorites.Listener { syncFavorite() }
 
-    /** "12 / 1444 · ": which song of the queue is playing; empty when nothing is. */
+    /** "12 / 1444 · ": the number of the playing song, the same as in the list; empty when nothing plays. */
     private var place = ""
+    /** Gives the number and the count of the list beside the player, or null when the song is not in it. */
+    private var placeSource: (() -> Pair<Int, Int>?)? = null
 
     // ---- swiping the cover -------------------------------------------------------------------------
 
@@ -146,10 +157,14 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         }
         next.setOnClickListener { v ->
             Haptics.tap(v)
+            Motion.nudge(v, 5f)
+            turnTo(true)
             service?.next(true)
         }
         prev.setOnClickListener { v ->
             Haptics.tap(v)
+            Motion.nudge(v, -5f)
+            turnTo(false)
             service?.previous()
         }
         bindCoverSwipe(art.parent as View)
@@ -160,6 +175,7 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         }
         repeat.setOnClickListener { v ->
             Haptics.tap(v)
+            Motion.spin(v)
             service?.cycleRepeat()
         }
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -179,8 +195,44 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         render(null, false, 0, 0, false, PlayQueue.REPEAT_OFF)
     }
 
+    /** Next or Previous was pressed: the next cover comes in from that side. */
+    private fun turnTo(forward: Boolean) {
+        turnForward = forward
+        turnedAt = SystemClock.uptimeMillis()
+    }
+
+    /** Reads the cover of a song and lets it slide in as soon as it is there. */
+    private fun slideCoverIn(t: Track, forward: Boolean) {
+        coverComing = true
+        if (!Motion.on(art)) {
+            ArtLoader.get(context).load(t, art, ART_PX)
+            coverComing = false
+            slideNewCoverIn(art.parent as View, forward)
+            return
+        }
+        ArtLoader.get(context).loadSoftly(t, art, ART_PX) { cover ->
+            if (coverComing) {
+                coverComing = false
+                art.setImageDrawable(cover)
+                slideNewCoverIn(art.parent as View, forward)
+            } else {
+                CoverFade.show(art, cover)   // the plain picture came in first
+            }
+        }
+    }
+
     fun setMoreListener(l: MoreListener?) {
         moreListener = l
+    }
+
+    /** Sets what a tap on the song's picture does (it opens the chooser for the moving bars). */
+    fun setPictureListener(l: Runnable?) {
+        pictureListener = l
+    }
+
+    /** Lets the list beside the player say which number the playing song has. */
+    fun setPlaceSource(source: () -> Pair<Int, Int>?) {
+        placeSource = source
     }
 
     /** The shapes of the New playing screen: a rounder cover and glass round buttons. */
@@ -234,7 +286,8 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
             return
         }
         val q = s.queue()
-        place = if (q.current() == null) "" else (q.position() + 1).toString() + " / " + q.size() + " · "
+        val (number, count) = placeSource?.invoke() ?: (q.number() to q.size())
+        place = if (q.current() == null) "" else "$number / $count · "
         render(s.currentTrack(), s.isPlaying(), s.position(), s.duration(), q.isShuffle(), q.repeat())
     }
 
@@ -252,8 +305,8 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         val has = t != null
         shown = t
         val c = context
-        title.text = if (t != null) t.title else c.getString(R.string.nothing_playing)
-        artist.text = if (t != null) place + t.artist + " · " + t.album else c.getString(R.string.nothing_playing_hint)
+        Motion.setText(title, if (t != null) t.title else c.getString(R.string.nothing_playing))
+        Motion.setText(artist, if (t != null) place + t.artist + " · " + t.album else c.getString(R.string.nothing_playing_hint))
         seek.isEnabled = has
         seek.max = maxOf(1, durMs)
         if (!dragging) {
@@ -262,7 +315,7 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         }
         duration.text = Fmt.time(durMs.toLong())
 
-        play.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        PlayPauseDrawable.show(play, playing)
         play.contentDescription = c.getString(if (playing) R.string.cd_pause else R.string.cd_play)
         shuffle.imageTintList = if (shuffleOn) plain else dim
         repeat.setImageResource(if (repeatMode == PlayQueue.REPEAT_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat)
@@ -282,11 +335,15 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
             val key = t.artKey()
             if (key != shownArt) {
                 shownArt = key
-                ArtLoader.get(c).load(t, art, ART_PX)
+                val turned = coverComing || (turnedAt > 0 && SystemClock.uptimeMillis() - turnedAt < TURN_MS)
+                turnedAt = 0
+                if (turned) slideCoverIn(t, turnForward) else ArtLoader.get(c).loadSoftly(t, art, ART_PX)
             }
         } else if (shownArt.isNotEmpty() || art.drawable == null) {
             shownArt = ""
             art.setTag(R.id.tag_art, null)
+            coverComing = false
+            Motion.appear(art.parent as View)
             art.setImageDrawable(ArtLoader.get(c).placeholder("none"))
         }
     }
@@ -294,6 +351,11 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
     /** Drag the cover left or right to change song; it follows the finger and slides away. */
     private fun bindCoverSwipe(cover: View) {
         val slop = ViewConfiguration.get(context).scaledTouchSlop
+        cover.setOnClickListener { v ->
+            Haptics.tap(v)
+            pictureListener?.run()
+        }
+        cover.isFocusable = false   // with a remote, the equalizer button leads to the same choice
         cover.setOnTouchListener { v, e ->
             val s = service
             if (!Prefs.get(context).coverSwipe() || s == null) return@setOnTouchListener false
@@ -331,7 +393,11 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
                         vt.recycle()
                         swipeVelocity = null
                     }
-                    if (!swiping) return@setOnTouchListener true
+                    if (!swiping) {
+                        val still = abs(e.x - swipeDownX) <= slop && abs(e.y - swipeDownY) <= slop
+                        if (still && e.actionMasked == MotionEvent.ACTION_UP) v.performClick()   // only a tap
+                        return@setOnTouchListener true
+                    }
                     swiping = false
                     val dx = e.x - swipeDownX
                     val cancelled = e.actionMasked == MotionEvent.ACTION_CANCEL
@@ -340,10 +406,17 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
                     if (!cancelled && (far || fast)) {
                         Haptics.tap(v)
                         val forward = dx < 0
+                        turnTo(forward)
                         if (forward) s.next(true) else s.previous()
-                        slideNewCoverIn(v, forward)
+                        if (turnedAt > 0) {   // the next song has the same cover, or there is none
+                            turnedAt = 0
+                            slideNewCoverIn(v, forward)
+                        } else if (coverComing) {   // out of the way until the new one is there
+                            v.animate().translationX(if (forward) -v.width.toFloat() else v.width.toFloat())
+                                .alpha(0f).setInterpolator(Motion.SOFT).setDuration(160).start()
+                        }
                     } else {
-                        v.animate().translationX(0f).rotation(0f).alpha(1f).setDuration(180).start()
+                        v.animate().translationX(0f).rotation(0f).alpha(1f).setInterpolator(Motion.SOFT).setDuration(240).start()
                     }
                     true
                 }
@@ -464,7 +537,7 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
         val max = maxOf(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
         if (v.max != max) v.max = max
         val now = a.getStreamVolume(AudioManager.STREAM_MUSIC)
-        if (v.progress != now) v.progress = now
+        if (v.progress != now) v.setProgress(now, Motion.on(v))
     }
 
     private fun listenForVolume() {
@@ -503,6 +576,9 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
     private companion object {
         const val ART_PX = 640
 
+        /** A cover that comes this long after Next or Previous was pressed belongs to that press. */
+        const val TURN_MS = 1500L
+
         /** How often the volume slider looks at the volume by itself, in milliseconds. */
         const val VOLUME_POLL_MS = 1000L
 
@@ -511,18 +587,20 @@ class NowPlayingView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
             v.animate().cancel()
             v.scaleX = 1f
             v.scaleY = 1f
-            v.animate().scaleX(1.3f).scaleY(1.3f).setDuration(120)
-                .withEndAction { v.animate().scaleX(1f).scaleY(1f).setDuration(120) }.start()
+            v.animate().scaleX(1.25f).scaleY(1.25f).setInterpolator(Motion.SOFT).setDuration(120)
+                .withEndAction {
+                    v.animate().scaleX(1f).scaleY(1f).setInterpolator(OvershootInterpolator(3f)).setDuration(280)
+                }.start()
         }
 
         /** The old cover has gone; the next one arrives from the other side. */
         fun slideNewCoverIn(v: View, forward: Boolean) {
             val w = maxOf(1, v.width).toFloat()
             v.animate().cancel()
-            v.translationX = if (forward) w * 0.6f else -w * 0.6f
+            v.translationX = if (forward) w * 0.5f else -w * 0.5f
             v.rotation = 0f
             v.alpha = 0f
-            v.animate().translationX(0f).alpha(1f).setDuration(220).start()
+            v.animate().translationX(0f).rotation(0f).alpha(1f).setInterpolator(Motion.SOFT).setDuration(320).withLayer().start()
         }
     }
 }

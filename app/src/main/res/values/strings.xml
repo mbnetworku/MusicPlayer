@@ -65,6 +65,9 @@
     <string name="empty_none_title">No music found</string>
     <string name="empty_none_body">Copy songs to this device, or plug in a USB drive or SD card, then scan.</string>
     <string name="empty_none_action">Scan storage</string>
+    <string name="empty_looking_title">Looking for your music…</string>
+    <string name="empty_looking_body">A USB drive needs a moment after the car starts. Your songs appear here by themselves.</string>
+    <string name="toast_drive_gone">The USB drive is not ready yet</string>
     <string name="empty_search_title">No matches</string>
     <string name="empty_search_body">Try a different title, artist or album.</string>
 
@@ -114,6 +117,7 @@
     <string name="diag_play_last">The last one: %1$s</string>
 
     <string name="eq_title">Equalizer</string>
+    <string name="eq_open">Open the full equalizer</string>
     <string name="eq_custom">Custom</string>
     <string name="eq_effects">Sound effects</string>
     <string name="eq_bass">Bass boost</string>
@@ -156,6 +160,9 @@
     <string name="set_diag">Background work</string>
     <string name="diag_art_skipped">%1$d cover requests were skipped while scrolling fast.</string>
     <string name="diag_prepare_timeout">%1$d songs took too long to start.</string>
+    <string name="diag_drive">Drive %1$s: %2$d songs.</string>
+    <string name="diag_drive_own">Drive %1$s: %2$d songs, found by the app itself.</string>
+    <string name="diag_no_drive">No USB drive or SD card is connected right now.</string>
     <string name="diag_scan_stopped">%1$d scans were stopped after waiting too long.</string>
     <string name="diag_bass_too_long">%1$d songs were too long for the bass buzz.</string>
     <string name="diag_download_stopped">%1$d downloads were stopped (too large or too slow).</string>
@@ -177,11 +184,16 @@
     <string name="set_bar_style_section">Moving bars</string>
     <string name="set_bar_style">Equalizer design</string>
     <string name="bar_style_bars">Bars</string>
+    <string name="bar_style_floating">Floating</string>
+    <string name="bar_style_bubbles">Bubbles</string>
+    <string name="bar_style_glow">Glow</string>
+    <string name="bar_style_reflect">Reflect</string>
+    <string name="bar_style_line">Line</string>
     <string name="bar_style_dots">Dots</string>
     <string name="bar_style_mirror">Mirror</string>
     <string name="bar_style_wave">Wave</string>
     <string name="bar_style_none">None</string>
-    <string name="set_bar_style_sub">None turns the moving bars off everywhere: on the cover, in the mini player and in the lists. The Equalizer button stays.</string>
+    <string name="set_bar_style_sub">You can also tap the song\'s picture in the player to choose. None turns the moving bars off everywhere; the Equalizer button stays.</string>
     <string name="set_vibrate">Vibration</string>
     <string name="set_vibrate_sub">A short buzz when you tap.</string>
     <string name="set_vibrate_playing">Vibrate with the music</string>

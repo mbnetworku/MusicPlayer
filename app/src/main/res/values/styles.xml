@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/ScreenMove</item>
         <item name="android:colorPrimary">@color/surface</item>
         <item name="android:colorPrimaryDark">@color/bg</item>
         <item name="android:colorAccent">@color/text_primary</item>
@@ -35,7 +36,7 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.4</item>
-        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:windowAnimationStyle">@style/AlertMove</item>
         <item name="appAccent">@color/text_primary</item>
         <item name="appAccentFill">@color/text_primary</item>
         <item name="appOnAccent">@color/bg</item>
@@ -46,6 +47,39 @@
         <item name="appPillTint">@drawable/bg_pill_tint</item>
         <item name="appSearch">@drawable/bg_search</item>
         <item name="appTile">@drawable/bg_tile</item>
+    </style>
+
+    <!-- How screens and menus come and go. -->
+    <style name="ScreenMove" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_out</item>
+    </style>
+
+    <style name="PlayerMove" parent="ScreenMove">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_up</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_down</item>
+    </style>
+
+    <style name="SheetMove" parent="@android:style/Animation">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+
+    <style name="AlertMove" parent="@android:style/Animation">
+        <item name="android:windowEnterAnimation">@anim/alert_in</item>
+        <item name="android:windowExitAnimation">@anim/alert_out</item>
+    </style>
+
+    <style name="MenuMove" parent="@android:style/Animation">
+        <item name="android:windowEnterAnimation">@anim/menu_in</item>
+        <item name="android:windowExitAnimation">@anim/menu_out</item>
+    </style>
+
+    <!-- The full player on a phone comes up from the mini player. -->
+    <style name="PlayerTheme" parent="AppTheme">
+        <item name="android:windowAnimationStyle">@style/PlayerMove</item>
     </style>
 
     <style name="AppDialog" parent="android:Theme.Material.Dialog.Alert">
@@ -110,6 +144,7 @@
     </style>
 
     <style name="IconButton">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">@dimen/icon_btn</item>
         <item name="android:layout_height">@dimen/icon_btn</item>
         <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
@@ -119,6 +154,7 @@
 
     <!-- The Equalizer button of a top bar: the moving bars, 22dp inside the 48dp touch area. -->
     <style name="EqBarsButton">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">@dimen/icon_btn</item>
         <item name="android:layout_height">@dimen/icon_btn</item>
         <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
@@ -129,6 +165,7 @@
 
     <!-- One item of the bottom tab bar: an icon above a short label (set drawableTop in the layout). -->
     <style name="Tab">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">@dimen/tabbar_height</item>
         <item name="android:layout_weight">1</item>
@@ -148,6 +185,7 @@
 
     <!-- One item of the New design's slim tab bar. -->
     <style name="TabNew">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">@dimen/n_tabbar_height</item>
         <item name="android:layout_weight">1</item>
@@ -187,6 +225,7 @@
     </style>
 
     <style name="Pill">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">@dimen/pill_height</item>
         <item name="android:gravity">center</item>
@@ -230,9 +269,10 @@
     </style>
 
     <style name="CtlButton">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:background">@drawable/bg_ctl</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:tint">@color/icon</item>
     </style>
@@ -248,6 +288,7 @@
     </style>
 
     <style name="BannerAction">
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:gravity">center</item>

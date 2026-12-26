@@ -1,10 +1,16 @@
 package com.musicplayer.lite
 
 import android.content.Context
+import android.content.Intent
 import android.media.MediaScannerConnection
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.storage.StorageManager
+import android.provider.MediaStore
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
@@ -39,6 +45,7 @@ object StorageScanner {
         Thread({
             val found = ArrayList<String>()
             val visited = intArrayOf(0)
+            for (drive in drives(app)) wake(app, drive)   // a drive Android lost track of is read again
             for (root in roots(app)) walk(root, 0, known, found, visited)
             if (found.isEmpty()) {
                 finish(finished, main, cb, 0)
@@ -59,6 +66,55 @@ object StorageScanner {
     @JvmStatic
     private fun finish(finished: AtomicBoolean, main: Handler, cb: Callback, requested: Int) {
         if (finished.compareAndSet(false, true)) main.post { cb.onDone(requested) }
+    }
+
+    /** For the tests: the drives that "are" there. Null looks for the real ones. */
+    @JvmField
+    var drivesForTests: List<File>? = null
+
+    /** The SD cards and USB drives that are in the device now. Can take a moment: not for the main thread. */
+    @JvmStatic
+    fun drives(app: Context): List<File> {
+        drivesForTests?.let { return it }
+        val out = LinkedHashMap<String, File>()
+        val storage = app.getSystemService(StorageManager::class.java)
+        for (v in storage?.storageVolumes ?: emptyList()) {
+            if (v.isPrimary || (v.state != Environment.MEDIA_MOUNTED && v.state != Environment.MEDIA_MOUNTED_READ_ONLY)) continue
+            val dir = if (Build.VERSION.SDK_INT >= 30) v.directory else v.uuid?.let { File("/storage/$it") }
+            if (dir != null) out[Drives.nameOf(dir.path)] = dir
+        }
+        @Suppress("DEPRECATION")
+        val own = Environment.getExternalStorageDirectory().absolutePath
+        for (r in roots(app)) {
+            if (!r.absolutePath.startsWith(own)) out.putIfAbsent(Drives.nameOf(r.path), r)
+        }
+        return ArrayList(out.values)
+    }
+
+    /**
+     * Asks Android to take up a drive again and look through it: the same thing Android does by itself after
+     * a restart. Returns when Android has finished. Older versions do not have this; there [scan] is enough.
+     */
+    @JvmStatic
+    fun wake(app: Context, drive: File) {
+        if (Build.VERSION.SDK_INT < 29) return
+        try {
+            val extras = Bundle()
+            extras.putParcelable(Intent.EXTRA_STREAM, Uri.fromFile(drive))   // Android 10 reads this
+            app.contentResolver.call(                                        // Android 11 and newer the name
+                Uri.parse("content://" + MediaStore.AUTHORITY), "scan_volume", drive.name.lowercase(Locale.ROOT), extras,
+            )
+        } catch (e: RuntimeException) {
+            // this device does not allow it: the files are looked for one by one
+        }
+    }
+
+    /** The paths of all song files on a drive. */
+    @JvmStatic
+    fun files(drive: File): List<String> {
+        val found = ArrayList<String>()
+        walk(drive, 0, emptySet(), found, intArrayOf(0))
+        return found
     }
 
     @Suppress("DEPRECATION")

@@ -52,6 +52,14 @@ class EqPresetsTest {
         }
     }
 
+    /** Two presets that sound the same would only make the list longer. */
+    @Test
+    fun noTwoPresetsAreTheSame() {
+        val curves = (0 until EqPresets.COUNT).map { EqPresets.levelsFor(it, FIVE, -1500, 1500).toList() }
+        assertEquals(EqPresets.COUNT, curves.toSet().size)
+        assertEquals(EqPresets.COUNT, EqPresets.NAMES.toSet().size)
+    }
+
     @Test
     fun unknownPresetGivesFlatLevels() {
         assertArrayEquals(IntArray(5), EqPresets.levelsFor(-1, FIVE, -1500, 1500))

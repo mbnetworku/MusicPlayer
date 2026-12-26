@@ -22,11 +22,14 @@
     <dimen name="np_art_pad">24dp</dimen>
     <dimen name="np_bars_height">160dp</dimen>
     <dimen name="np_side_pad">24dp</dimen>
-    <dimen name="ctl_small">56dp</dimen>
-    <dimen name="ctl_mid">64dp</dimen>
+    <!-- The bar behind the player's buttons, slimmer than the play button. -->
+    <dimen name="ctl_bar">60dp</dimen>
+    <dimen name="ctl_light">27dp</dimen>
+    <dimen name="ctl_small">60dp</dimen>
+    <dimen name="ctl_mid">60dp</dimen>
     <dimen name="ctl_big">88dp</dimen>
-    <dimen name="ctl_vpad">8dp</dimen>
-    <dimen name="ctl_small_pad">16dp</dimen>
+    <dimen name="ctl_vpad">4dp</dimen>
+    <dimen name="ctl_small_pad">18dp</dimen>
     <dimen name="ctl_mid_pad">14dp</dimen>
     <dimen name="ctl_big_pad">14dp</dimen>
 
@@ -44,6 +47,8 @@
     <dimen name="text_section">20sp</dimen>
     <dimen name="hdr_actions_top">14dp</dimen>
     <dimen name="sheet_cancel">46dp</dimen>
+    <!-- The air beside the tiles of the moving bars in a glass menu. -->
+    <dimen name="picker_side">12dp</dimen>
     <dimen name="sheet_row">48dp</dimen>
     <dimen name="np_round">36dp</dimen>
     <dimen name="sheet_text">16sp</dimen>

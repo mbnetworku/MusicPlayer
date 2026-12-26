@@ -1,5 +1,6 @@
 package com.musicplayer.lite
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -33,6 +34,9 @@ class EqSliderView(context: Context, attrs: AttributeSet?) : View(context, attrs
     private var min = -1500
     private var max = 1500
     private var level = 0
+    /** Where the thumb is drawn: on its way to the level when a preset was chosen. */
+    private var drawn = 0f
+    private var animator: ValueAnimator? = null
     private var listener: Listener? = null
 
     init {
@@ -62,13 +66,28 @@ class EqSliderView(context: Context, attrs: AttributeSet?) : View(context, attrs
     fun setRange(minMb: Int, maxMb: Int) {
         min = minMb
         max = maxOf(maxMb, minMb + 1)
-        level = Fmt.clamp(level, min, max)
-        invalidate()
+        setLevel(level)
     }
 
-    fun setLevel(millibels: Int) {
+    /** Puts the slider at a level; [smooth] lets the thumb glide there. */
+    fun setLevel(millibels: Int, smooth: Boolean = false) {
         level = Fmt.clamp(millibels, min, max)
-        invalidate()
+        animator?.cancel()
+        animator = null
+        if (!smooth || !Motion.on(this) || drawn == level.toFloat()) {
+            drawn = level.toFloat()
+            invalidate()
+            return
+        }
+        val a = ValueAnimator.ofFloat(drawn, level.toFloat())
+        a.duration = GLIDE_MS
+        a.interpolator = Motion.SOFT
+        a.addUpdateListener {
+            drawn = it.animatedValue as Float
+            invalidate()
+        }
+        animator = a
+        a.start()
     }
 
     fun getLevel(): Int = level
@@ -82,15 +101,15 @@ class EqSliderView(context: Context, attrs: AttributeSet?) : View(context, attrs
 
     private fun bottom(): Float = height - paddingBottom - inset
 
-    private fun yFor(mb: Int): Float {
+    private fun yFor(mb: Float): Float {
         val t = (mb - min) / (max - min).toFloat()
         return bottom() - t * (bottom() - top())
     }
 
     override fun onDraw(c: Canvas) {
         val cx = width / 2f
-        val y0 = yFor(0)
-        val y = yFor(level)
+        val y0 = yFor(0f)
+        val y = yFor(drawn)
         val on = isEnabled
 
         c.drawLine(cx, top(), cx, bottom(), track)
@@ -137,13 +156,15 @@ class EqSliderView(context: Context, attrs: AttributeSet?) : View(context, attrs
         val raw = Math.round(min + t * (max - min))
         val snapped = Fmt.clamp(Math.round(raw / STEP.toFloat()) * STEP, min, max)
         if (snapped != level) {
-            level = snapped
-            invalidate()
+            setLevel(snapped)   // under a finger the thumb is there at once
             listener?.onLevelChanged(this, level)
         }
     }
 
-    private companion object {
-        const val STEP = 100 // whole dB
+    companion object {
+        private const val STEP = 100 // whole dB
+
+        /** How long the sliders and the curve glide to a preset. */
+        const val GLIDE_MS = 360L
     }
 }

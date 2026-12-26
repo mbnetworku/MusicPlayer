@@ -97,12 +97,13 @@ class Prefs private constructor(c: Context) {
 
     // ---- moving bars --------------------------------------------------------------
 
-    /** How the moving bars look: 0 bars, 1 dots, 2 mirror, 3 wave, 4 none (no moving bars at all). */
+    /** How the moving bars look: one of the designs in [EqBarsView.STYLES]. Anything unknown means plain bars. */
     fun barStyle(): Int {
-        val v = sp.getInt("bar_style", 0)
-        return if (v < 0 || v > 4) 0 else v
+        val v = sp.getInt("bar_style", EqBarsView.STYLE_BARS)
+        return if (v in EqBarsView.STYLES) v else EqBarsView.STYLE_BARS
     }
 
+    /** Saves the design of the moving bars. */
     fun setBarStyle(style: Int) {
         sp.edit().putInt("bar_style", style).apply()
     }
@@ -283,6 +284,22 @@ class Prefs private constructor(c: Context) {
     fun queueCurrent(): Long = sp.getLong("q_cur", -1)
 
     fun queuePosition(): Int = sp.getInt("q_pos", 0)
+
+    /** The file of the song the queue was at. Its id can change when a USB drive is read again; the path does not. */
+    fun queuePath(): String? = sp.getString("q_path", null)
+
+    /** Remembers the file of the song the queue is at. */
+    fun setQueuePath(path: String?) {
+        if (path != queuePath()) sp.edit().putString("q_path", path).apply()
+    }
+
+    /** True when an SD card or a USB drive was ever seen on this device: then it is worth waiting for one. */
+    fun hadDrive(): Boolean = sp.getBoolean("had_drive", false)
+
+    /** Remembers that this device uses drives. */
+    fun setHadDrive() {
+        if (!hadDrive()) sp.edit().putBoolean("had_drive", true).apply()
+    }
 
     fun queueShuffle(): Boolean = sp.getBoolean("q_shuffle", false)
 

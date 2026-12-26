@@ -4,6 +4,22 @@ The newest version is first. The release workflow publishes a version's entry as
 release's notes, and the app shows those notes under Settings > Updates. Keep each entry
 short and in plain sentences: the app shows it as plain text.
 
+## [3.6.1] - 2026-12-26
+
+- The song list goes along with the music: the playing song is always on the screen, also when the next song starts. While you look through the list yourself, it waits a few seconds first.
+- The player and the list show the same number for a song, also with Shuffle on.
+- When a folder ends and the music goes on in the next one, the list opens that folder.
+- The folder, album or artist of the playing song is marked in the list.
+- Five new looks for the moving bars on the song's picture: Floating, Bubbles, Glow, Reflect and Line. Tap the picture to choose one; you see each of them moving, and the picture changes at once.
+- On wide screens the equalizer has one button, in the player. It opens the looks of the moving bars, the full equalizer and the presets.
+- On wide screens the Settings button is at the left in the player.
+- Everything moves softly: lists, menus, screens, covers and texts. The play button springs when you press it, and its triangle flows into the pause bars.
+- The button bar of the player is slimmer. The round play button in the middle stays big.
+- A new song starts without holding up the screen, also from a slow USB drive.
+- USB drives in the car: the app now looks for the drive by itself when you open it, when the screen goes on and when a drive is connected, and goes on looking for a minute. If Android does not list the songs, the app asks it to read the drive again, and lists the files itself if that does not help.
+- When a drive is taken out or the car goes off, the song pauses at its place. When the drive is back, the same song and folder are there again.
+- Scan also wakes up a drive that Android lost. Settings > About shows which drives the app sees and how many songs they have.
+
 ## [3.6.0] - 2026-12-26
 
 - New black: the dark theme uses the same soft black as the YouTube app. Switches, menus and cards match it.

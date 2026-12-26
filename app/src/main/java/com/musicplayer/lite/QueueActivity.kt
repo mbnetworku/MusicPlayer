@@ -9,10 +9,12 @@ import android.widget.TextView
 class QueueActivity : BoundActivity() {
     private lateinit var adapter: RowAdapter
     private lateinit var list: ListView
+    private lateinit var glide: ListGlide
     private lateinit var empty: View
     private lateinit var subtitle: TextView
     private var shownVersion = -1
-    private var scrolled = false
+    /** The song the list last moved to; each new song moves the list once. */
+    private var followed: Track? = null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -25,6 +27,7 @@ class QueueActivity : BoundActivity() {
 
         adapter = RowAdapter(this, null)
         list.adapter = adapter
+        glide = ListGlide(list)
         list.setOnItemClickListener { _, _, position, _ ->
             service?.skipToQueueItem(adapter.getItem(position).index)
         }
@@ -57,9 +60,15 @@ class QueueActivity : BoundActivity() {
         }
         adapter.setCurrentIndex(q.position())
         empty.visibility = if (q.size() == 0) View.VISIBLE else View.GONE
-        if (!scrolled && q.size() > 0) {
-            scrolled = true
-            list.setSelection(maxOf(0, q.position() - 2))
+        val song = q.current()
+        if (song != null && song !== followed) {
+            val first = followed == null
+            followed = song
+            if (first) {
+                list.setSelection(maxOf(0, q.position() - 2))
+            } else {
+                list.post { if (!PlayingRow.isOnScreen(list, q.position())) glide.to(q.position()) }
+            }
         }
     }
 }

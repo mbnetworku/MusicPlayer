@@ -57,7 +57,7 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         bindLibrary()
         bindUpdates()
         findViewById<TextView>(R.id.about_text).setText(R.string.about_body)
-        val diag = Diag.summary(this)
+        val diag = (Library.get(this).drives().summary() + "\n" + Diag.summary(this)).trim()
         val diagView = findViewById<TextView>(R.id.diag_text)
         diagView.text = getString(R.string.set_diag) + "\n" + diag
         diagView.visibility = if (diag.isEmpty()) View.GONE else View.VISIBLE
@@ -184,7 +184,6 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         val tapSkip = setupRow(R.id.row_cover_tap, R.string.set_cover_tap, R.string.set_cover_tap_sub, true)
         tapSkip.isChecked = prefs.coverSwipe()
         tapSkip.setOnCheckedChangeListener { _, on -> prefs.setCoverSwipe(on) }
-        bindBarStyle()
     }
 
     /** On a wide screen the round choices keep a handy width instead of running across the whole screen. */
@@ -227,18 +226,6 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
                     restartSoft()   // every panel is drawn again with the new transparency
                 }
             }
-        }
-    }
-
-    private fun bindBarStyle() {
-        val ids = intArrayOf(
-            R.id.bar_style_bars, R.id.bar_style_dots, R.id.bar_style_mirror, R.id.bar_style_wave,
-            R.id.bar_style_none,
-        )
-        val g = findViewById<RadioGroup>(R.id.bar_style_group)
-        g.check(ids[prefs.barStyle()])
-        g.setOnCheckedChangeListener { _, id ->
-            for (i in ids.indices) if (ids[i] == id) prefs.setBarStyle(i)
         }
     }
 
@@ -401,15 +388,19 @@ open class SettingsActivity : BoundActivity(), Updater.Listener {
         scanning = true
         Toast.makeText(applicationContext, R.string.scanning, Toast.LENGTH_SHORT).show()
         val lib = library
+        val before = lib.tracks().size
         StorageScanner.scan(this, lib.knownPaths()) { requested ->
             scanning = false
-            Toast.makeText(
-                applicationContext,
-                if (requested == 0) getString(R.string.scan_nothing_new)
-                else resources.getQuantityString(R.plurals.scan_added, requested, requested),
-                Toast.LENGTH_SHORT,
-            ).show()
-            lib.refresh()
+            lib.drives().lookAgain()
+            lib.refreshThen {
+                val n = maxOf(requested, lib.tracks().size - before)   // also the songs of a drive that came back
+                Toast.makeText(
+                    applicationContext,
+                    if (n == 0) getString(R.string.scan_nothing_new)
+                    else resources.getQuantityString(R.plurals.scan_added, n, n),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
 

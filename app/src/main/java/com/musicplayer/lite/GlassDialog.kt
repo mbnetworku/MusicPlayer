@@ -27,6 +27,10 @@ class GlassDialog private constructor(private val context: Context, private val 
         val label: CharSequence,
         val destructive: Boolean,
         val action: Runnable?,
+        /** Something of its own instead of a row: a chooser, for one. */
+        val view: View? = null,
+        /** Only a small heading for the rows under it. */
+        val heading: Boolean = false,
     )
 
     private var dialog: Dialog? = null
@@ -88,6 +92,18 @@ class GlassDialog private constructor(private val context: Context, private val 
     /** A row of a sheet for something that cannot be undone: shown in red. */
     fun destructiveItem(iconRes: Int, labelRes: Int, action: Runnable?): GlassDialog {
         items.add(Item(iconRes, context.getString(labelRes), true, action))
+        return this
+    }
+
+    /** Puts `v` between the rows of a sheet (the chooser for the moving bars, for one). */
+    fun view(v: View): GlassDialog {
+        items.add(Item(0, "", false, null, v))
+        return this
+    }
+
+    /** A small heading between the rows of a sheet. */
+    fun label(res: Int): GlassDialog {
+        items.add(Item(0, context.getString(res), false, null, null, true))
         return this
     }
 
@@ -173,6 +189,17 @@ class GlassDialog private constructor(private val context: Context, private val 
         val list = r.findViewById<LinearLayout>(R.id.gd_items)
         val inflater = LayoutInflater.from(context)
         for (item in items) {
+            if (item.view != null) {
+                (item.view.parent as? ViewGroup)?.removeView(item.view)   // the sheet was built before
+                list.addView(item.view)
+                continue
+            }
+            if (item.heading) {
+                val heading = inflater.inflate(R.layout.row_sheet_label, list, false) as TextView
+                heading.text = item.label
+                list.addView(heading)
+                continue
+            }
             val row = inflater.inflate(R.layout.row_sheet_item, list, false)
             val iconView = row.findViewById<ImageView>(R.id.gd_item_icon)
             val label = row.findViewById<TextView>(R.id.gd_item_label)
@@ -197,6 +224,7 @@ class GlassDialog private constructor(private val context: Context, private val 
     private fun style(window: Window?) {
         if (window == null) return
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window.setWindowAnimations(if (fromTop) R.style.MenuMove else if (sheet) R.style.SheetMove else R.style.AlertMove)
         val maxWidth = Math.round(context.resources.displayMetrics.density * (if (fromTop) 250 else if (sheet) 360 else 400))
         val available = context.resources.displayMetrics.widthPixels
         window.setLayout(minOf(available, maxWidth), ViewGroup.LayoutParams.WRAP_CONTENT)

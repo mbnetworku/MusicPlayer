@@ -17,8 +17,10 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * The car head unit and tablet landscape layouts are separate files from the phone ones, so they
@@ -89,6 +91,83 @@ class CarLayoutTest {
         assertTrue(over.isPlaying())
         assertTrue("moving on a car screen too", over.isRunning())
         assertTrue(a.findViewById<EqBarsView>(R.id.btn_eq).isPlaying())
+        c.pause().stop().destroy()
+    }
+
+    /** The owner wants the equalizer in the player, not at the side of the songs. */
+    @Test
+    fun theEqualizerButtonIsInThePlayerOnly() {
+        val c = openLibrary()
+        val a = c.get()
+        assertEquals("not beside the search", View.GONE, a.findViewById<View>(R.id.btn_eq).visibility)
+        val button = a.findViewById<View>(R.id.btn_front_eq)
+        assertEquals(View.VISIBLE, button.visibility)
+        assertEquals("in the player, beside Up next", a.findViewById<View>(R.id.btn_queue).parent, button.parent)
+        c.pause().stop().destroy()
+    }
+
+    /** The button's menu: the moving bars first, then the sound; a choice shows on the picture at once. */
+    @Test
+    fun theEqualizerButtonOffersTheMovingBarsAndTheSound() {
+        val c = openLibrary()
+        val a = c.get()
+        val over = a.findViewById<EqBarsView>(R.id.np_bars)
+        val shown = over.visibility
+        for (style in intArrayOf(EqBarsView.STYLE_NONE, EqBarsView.STYLE_FLOATING)) {
+            a.findViewById<View>(R.id.btn_front_eq).performClick()
+            val menu = ShadowDialog.getLatestDialog()
+            assertTrue(menu.isShowing)
+            val rows = menu.findViewById<LinearLayout>(R.id.gd_items)
+            val picker = rows.getChildAt(0) as BarStylePicker
+            assertTrue("the pictures move", picker.tile(EqBarsView.STYLE_FLOATING).findViewById<EqBarsView>(R.id.tile_bars).isPlaying())
+            val full = rows.getChildAt(2).findViewById<TextView>(R.id.gd_item_label)   // after the heading
+            assertEquals("the whole equalizer comes next", a.getString(R.string.eq_open), full.text.toString())
+            picker.tile(style).performClick()
+            TestMedia.idle()
+            assertFalse("a choice closes the menu", menu.isShowing)
+            assertEquals(style, Prefs.get(a).barStyle())
+            assertEquals("seen on the picture at once", if (style == EqBarsView.STYLE_NONE) View.GONE else shown, over.visibility)
+        }
+        c.pause().stop().destroy()
+    }
+
+    /** The owner wants Settings at the left side inside the player, not beside the search. */
+    @Test
+    fun theSettingsButtonOpensSettings() {
+        val c = openLibrary()
+        val a = c.get()
+        val button = a.findViewById<View>(R.id.btn_settings)
+        val bar = a.findViewById<View>(R.id.btn_queue).parent as LinearLayout
+        assertEquals("the first thing in the player's top bar", button, bar.getChildAt(0))
+        button.performClick()
+        assertEquals(SettingsActivity::class.java.name, shadowOf(a).nextStartedActivity.component!!.className)
+        c.pause().stop().destroy()
+    }
+
+    /** The bar behind the buttons is slim, the play button in its middle is bigger than the bar. */
+    @Test
+    fun thePlayButtonStandsOutOfASlimBar() {
+        val c = openLibrary()
+        val a = c.get()
+        val content = a.findViewById<View>(android.R.id.content)
+        content.measure(
+            View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
+        )
+        content.layout(0, 0, 960, 540)
+        val bar = a.findViewById<View>(R.id.np_bar)
+        val play = a.findViewById<View>(R.id.np_play)
+        assertTrue("slimmer than the button", bar.height < play.height * 0.8f)
+        val spot = IntArray(2)
+        bar.getLocationInWindow(spot)
+        val barMiddle = spot[0] + bar.width / 2
+        val barLine = spot[1] + bar.height / 2
+        play.getLocationInWindow(spot)
+        assertEquals("in the middle, where the bar is open", barMiddle.toFloat(), spot[0] + play.width / 2f, 1.5f)
+        assertEquals(barLine.toFloat(), spot[1] + play.height / 2f, 1.5f)
+        for (id in intArrayOf(R.id.np_shuffle, R.id.np_prev, R.id.np_next, R.id.np_repeat)) {
+            assertTrue("still big enough for a finger", a.findViewById<View>(id).height >= 40)
+        }
         c.pause().stop().destroy()
     }
 

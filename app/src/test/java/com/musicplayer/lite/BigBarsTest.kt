@@ -86,6 +86,18 @@ class BigBarsTest {
         assertTrue("tall: $tallest", tallest > 60f)
     }
 
+    /** Floating draws half as many bars, twice as wide, so that the caps can be seen from a car seat. */
+    @Test
+    fun theFloatingBarsAreWiderSoTheirCapsCanBeSeen() {
+        val thin = bigBarsOnPlayer(360, 640, 500, true)
+        Prefs.get(app).setBarStyle(EqBarsView.STYLE_FLOATING)
+        val shapes = bigBarsOnPlayer(360, 640, 500, true)
+        assertEquals("a bar and a cap for each of 24", 48, shapes.size)
+        assertTrue("wider: " + shapes[0].width(), shapes[0].width() > thin[0].width() * 1.9f)
+        assertEquals("as far to the right as before", thin.last().right, shapes.last().right, 0.5f)
+        assertEquals("a small view keeps its bars", 4, EqBarsView.countFor(EqBarsView.STYLE_FLOATING, 4))
+    }
+
     @Test
     fun pausedTheBarsRestLow() {
         val bars = bigBarsOnPlayer(360, 640, 500, false)

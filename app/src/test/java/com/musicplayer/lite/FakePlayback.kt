@@ -10,7 +10,7 @@ import org.robolectric.shadows.util.DataSource
 object FakePlayback {
     @JvmStatic
     fun register() {
-        for (s in TestMedia.SONGS) {
+        for (s in TestMedia.SONGS.toList() + TestMedia.EXTRA) {
             val uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, s[0] as Long)
             ShadowMediaPlayer.addMediaInfo(
                 DataSource.toDataSource(RuntimeEnvironment.getApplication(), uri),

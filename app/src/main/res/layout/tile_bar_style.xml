@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One design of the moving bars in the chooser (BarStylePicker): the bars themselves and their name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="3dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_bar_tile"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:minHeight="62dp"
+    android:orientation="vertical"
+    android:paddingTop="10dp"
+    android:paddingBottom="8dp"
+    android:stateListAnimator="@animator/press">
+
+    <com.musicplayer.lite.EqBarsView
+        android:id="@+id/tile_bars"
+        android:layout_width="40dp"
+        android:layout_height="26dp"
+        android:importantForAccessibility="no"
+        app:barColor="@color/icon"
+        app:barGap="0.6"
+        app:bars="7" />
+
+    <ImageView
+        android:id="@+id/tile_none"
+        android:layout_width="40dp"
+        android:layout_height="26dp"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_style_none"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tile_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp" />
+</LinearLayout>

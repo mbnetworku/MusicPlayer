@@ -2,9 +2,12 @@ package com.musicplayer.lite
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.provider.Settings
 import android.util.AttributeSet
 import android.view.Choreographer
@@ -49,10 +52,21 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     /** -1 reads the setting; the tests and pictures set it. */
     private var style = -1
     private var frames = FloatArray(0)
+    /** Where the floating caps are, for the designs that have them. */
+    private var caps = FloatArray(0)
     private val wavePath = Path()
+    /** The same colour as [paint], but fainter: the soft parts of a design. */
+    private val soft = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** The thin line of the Line design. */
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** The light of the Glow design, bright at the floor and fading upwards; made again when the size changes. */
+    private val beam = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var beamFor = 0L
 
     /** A view that is only decoration (the cover bars, the mini player, a row) goes away for None. */
     private val hideWhenNone: Boolean
+    /** What the screen asked for, so the bars can come back when None is left again. */
+    private var wanted = VISIBLE
 
     init {
         val a = context.obtainStyledAttributes(attrs, R.styleable.EqBarsView)
@@ -65,8 +79,13 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         hideWhenNone = a.getBoolean(R.styleable.EqBarsView_hideWhenNone, false)
         a.recycle()
         paint.style = Paint.Style.FILL
+        stroke.style = Paint.Style.STROKE
+        stroke.strokeCap = Paint.Cap.ROUND
+        stroke.strokeJoin = Paint.Join.ROUND
+        wanted = visibility
     }
 
+    /** Gives this view a design of its own, whatever the setting says (the previews in the chooser). */
     fun setStyle(s: Int) {
         style = s
         if (hideWhenNone && isNone()) super.setVisibility(GONE)
@@ -78,7 +97,15 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     private fun isNone(): Boolean = (if (style >= 0) style else Prefs.get(context).barStyle()) == STYLE_NONE
 
     override fun setVisibility(visibility: Int) {
+        wanted = visibility
         super.setVisibility(if (hideWhenNone && isNone()) GONE else visibility)
+    }
+
+    /** The design was changed in the chooser: show it at once, playing or paused. */
+    private fun takeNewStyle() {
+        super.setVisibility(if (hideWhenNone && isNone()) GONE else wanted)
+        update()
+        invalidate()
     }
 
     /**
@@ -183,12 +210,14 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        SHOWN.add(this)
         if (hideWhenNone && isNone()) super.setVisibility(GONE)
         motion = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         update()
     }
 
     override fun onDetachedFromWindow() {
+        SHOWN.remove(this)
         leaveClock()
         super.onDetachedFromWindow()
     }
@@ -199,15 +228,15 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     }
 
     override fun onDraw(canvas: Canvas) {
-        val n = bars
+        val chosen = if (style >= 0) style else Prefs.get(context).barStyle()
+        val look = if (chosen == STYLE_NONE) STYLE_BARS else chosen   // None: the button's still bars
+        val n = countFor(look, bars)
         val w = (width - paddingLeft - paddingRight).toFloat()
         val h = (height - paddingTop - paddingBottom).toFloat()
         if (w <= 0 || h <= 0) return
         val barWidth = w / (n + gap * (n - 1))
         val step = barWidth * (1f + gap)
-        val shortest = minOf(h, barWidth)   // a bar is never thinner than a dot is wide
         val t = if (frozen) frozenAt else if (pinned >= 0) pinned else if (motion) clock else STILL_MS
-        val radius = barWidth * roundness
         val bottom = paddingTop + h
         val shape = envelope ?: ownShape
         if (frames.size != n) frames = FloatArray(n)
@@ -216,13 +245,28 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             val base = height(i, t, moving, restScale)
             fr[i] = maxOf(0f, minOf(1f, base * envelopeAt(shape, i, n)))
         }
-        val chosen = if (style >= 0) style else Prefs.get(context).barStyle()
-        val look = if (chosen == STYLE_NONE) STYLE_BARS else chosen   // None: the button's still bars
-        if (look == STYLE_WAVE) {
-            drawWave(canvas, fr, w, h, bottom)
-            return
+        when (look) {
+            STYLE_WAVE -> drawWave(canvas, fr, w, h, bottom)
+            STYLE_LINE -> drawLine(canvas, fr, w, h, bottom)
+            STYLE_FLOATING, STYLE_BUBBLES -> {
+                if (caps.size != n) caps = FloatArray(n)
+                for (i in 0 until n) {
+                    caps[i] = maxOf(0f, minOf(1f, capHeight(i, t, moving, restScale) * envelopeAt(shape, i, n)))
+                }
+                if (look == STYLE_FLOATING) drawFloating(canvas, fr, barWidth, step, h, bottom)
+                else drawBubbles(canvas, fr, barWidth, step, h, bottom)
+            }
+            STYLE_GLOW -> drawGlow(canvas, fr, barWidth, step, h, bottom)
+            STYLE_REFLECT -> drawReflect(canvas, fr, barWidth, step, h)
+            else -> drawPlain(canvas, look, fr, barWidth, step, h, bottom)
         }
-        for (i in 0 until n) {
+    }
+
+    /** The first designs: plain bars, stacked dots, and bars that grow from the middle. */
+    private fun drawPlain(canvas: Canvas, look: Int, fr: FloatArray, barWidth: Float, step: Float, h: Float, bottom: Float) {
+        val shortest = minOf(h, barWidth)   // a bar is never thinner than a dot is wide
+        val radius = barWidth * roundness
+        for (i in fr.indices) {
             val x = paddingLeft + i * step
             if (look == STYLE_DOTS) {
                 val dot = maxOf(1f, minOf(barWidth, h / 12f))
@@ -243,6 +287,115 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
                 rect.set(x, bottom - barHeight, x + barWidth, bottom)
                 canvas.drawRoundRect(rect, radius, radius, paint)
             }
+        }
+    }
+
+    /** Makes [soft] the bars' colour at a part of its strength (0 to 1). */
+    private fun soften(part: Float): Paint {
+        val c = paint.color
+        soft.color = Color.argb(Math.round(Color.alpha(c) * part), Color.red(c), Color.green(c), Color.blue(c))
+        return soft
+    }
+
+    /** Bars with a small cap that floats above each of them: a jump throws it up, then it sinks slowly. */
+    private fun drawFloating(canvas: Canvas, fr: FloatArray, barWidth: Float, step: Float, h: Float, bottom: Float) {
+        val cap = maxOf(1f, minOf(barWidth * 0.62f, h / 9f))
+        val room = h - cap * 2f   // the cap and the air under it always fit
+        val radius = barWidth * roundness
+        val body = soften(0.72f)
+        for (i in fr.indices) {
+            val x = paddingLeft + i * step
+            val tall = maxOf(cap, room * fr[i])
+            rect.set(x, bottom - tall, x + barWidth, bottom)
+            canvas.drawRoundRect(rect, radius, radius, body)
+            val y = bottom - maxOf(tall, room * caps[i]) - cap
+            rect.set(x, y - cap, x + barWidth, y)
+            canvas.drawRoundRect(rect, cap / 2f, cap / 2f, paint)
+        }
+    }
+
+    /** Round bubbles that ride on the music, each with a fainter one that floats above it. */
+    private fun drawBubbles(canvas: Canvas, fr: FloatArray, barWidth: Float, step: Float, h: Float, bottom: Float) {
+        val r = minOf(minOf(barWidth * 0.66f, step / 2f), h / 5f)
+        val small = r * 0.7f
+        val room = h - r * 2f - small * 2f   // both bubbles always fit
+        val faint = soften(0.5f)
+        for (i in fr.indices) {
+            val x = paddingLeft + i * step + barWidth / 2f
+            canvas.drawCircle(x, bottom - r - room * fr[i], r, paint)
+            canvas.drawCircle(x, bottom - r * 2f - small - room * caps[i], small, faint)
+        }
+    }
+
+    /** Beams of light: bright at the floor, fading upwards, with a soft shine around each. */
+    private fun drawGlow(canvas: Canvas, fr: FloatArray, barWidth: Float, step: Float, h: Float, bottom: Float) {
+        val c = paint.color
+        val now = (height.toLong() shl 32) xor (c.toLong() and 0xFFFFFFFFL)
+        if (beamFor != now) {
+            beamFor = now
+            beam.shader = LinearGradient(
+                0f, bottom - h, 0f, bottom, Color.argb(Color.alpha(c) / 5, Color.red(c), Color.green(c), Color.blue(c)),
+                c, Shader.TileMode.CLAMP,
+            )
+        }
+        val shine = barWidth * minOf(0.45f, gap * 0.6f)
+        val around = barWidth / 2f + shine
+        for (i in fr.indices) {
+            val x = paddingLeft + i * step
+            val top = bottom - maxOf(minOf(h, barWidth), h * fr[i])
+            beam.alpha = 70
+            rect.set(x - shine, maxOf(bottom - h, top - shine), x + barWidth + shine, bottom)
+            canvas.drawRoundRect(rect, around, around, beam)
+            beam.alpha = 255
+            rect.set(x, top, x + barWidth, bottom)
+            canvas.drawRoundRect(rect, barWidth / 2f, barWidth / 2f, beam)
+        }
+    }
+
+    /** Bars that stand on water: a short, faint picture of each hangs under the waterline. */
+    private fun drawReflect(canvas: Canvas, fr: FloatArray, barWidth: Float, step: Float, h: Float) {
+        val water = paddingTop + h * 0.68f
+        val above = h * 0.68f
+        val below = h * 0.32f
+        val air = minOf(barWidth * 0.35f, h / 30f)
+        val radius = barWidth * roundness
+        val shortest = minOf(below - air, barWidth)
+        val faint = soften(0.32f)
+        for (i in fr.indices) {
+            val x = paddingLeft + i * step
+            rect.set(x, water - maxOf(shortest, above * fr[i]), x + barWidth, water)
+            canvas.drawRoundRect(rect, radius, radius, paint)
+            rect.set(x, water + air, x + barWidth, water + air + maxOf(shortest * 0.6f, (below - air) * fr[i]))
+            canvas.drawRoundRect(rect, radius, radius, faint)
+        }
+    }
+
+    /** A thin smooth line that dances with the music, over a faint veil. */
+    private fun drawLine(canvas: Canvas, fr: FloatArray, w: Float, h: Float, bottom: Float) {
+        val thick = maxOf(2f, minOf(resources.displayMetrics.density * 2.4f, h / 9f))
+        val room = h - thick   // the line is never cut off at the top or the bottom
+        val floor = bottom - thick / 2f
+        trace(fr, w, room, floor)
+        wavePath.lineTo(paddingLeft + w, bottom)
+        wavePath.lineTo(paddingLeft.toFloat(), bottom)
+        wavePath.close()
+        canvas.drawPath(wavePath, soften(0.2f))
+        trace(fr, w, room, floor)
+        stroke.color = paint.color
+        stroke.strokeWidth = thick
+        canvas.drawPath(wavePath, stroke)
+    }
+
+    /** Puts one smooth line through the levels into [wavePath], open at both ends. */
+    private fun trace(fr: FloatArray, w: Float, h: Float, floor: Float) {
+        val left = paddingLeft.toFloat()
+        val dx = if (fr.size > 1) w / (fr.size - 1) else w
+        wavePath.reset()
+        wavePath.moveTo(left, floor - h * fr[0])
+        for (i in 1 until fr.size) {
+            val x0 = left + (i - 1) * dx
+            val x1 = left + i * dx
+            wavePath.cubicTo((x0 + x1) / 2f, floor - h * fr[i - 1], (x0 + x1) / 2f, floor - h * fr[i], x1, floor - h * fr[i])
         }
     }
 
@@ -285,6 +438,27 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         const val STYLE_MIRROR = 2
         const val STYLE_WAVE = 3
         const val STYLE_NONE = 4
+        const val STYLE_FLOATING = 5
+        const val STYLE_BUBBLES = 6
+        const val STYLE_GLOW = 7
+        const val STYLE_REFLECT = 8
+        const val STYLE_LINE = 9
+
+        /**
+         * Every design, in the order the chooser shows them. The numbers are what is saved, so a
+         * new design gets the next free number and only its place in this list is free.
+         */
+        @JvmField
+        val STYLES = intArrayOf(
+            STYLE_BARS, STYLE_FLOATING, STYLE_BUBBLES, STYLE_DOTS, STYLE_GLOW,
+            STYLE_MIRROR, STYLE_REFLECT, STYLE_WAVE, STYLE_LINE, STYLE_NONE,
+        )
+
+        /** A floating cap looks this far back for the last jump, in steps of [CAP_STEP_MS]. */
+        private const val CAP_STEPS = 16
+        private const val CAP_STEP_MS = 45L
+        /** How fast a cap falls: this part of the view's height in the first second, and faster and faster. */
+        private const val CAP_FALL = 1.1f
 
         /** The lowest an equalizer's deepest cut lets the bars reach, as a fraction of the view. */
         const val ENVELOPE_MIN = 0.35f
@@ -292,6 +466,8 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         // ---- the shared clock ------------------------------------------------------------------------
 
         private val RUNNING = ArrayList<EqBarsView>()
+        /** Every bar view that is part of a screen right now, moving or not. */
+        private val SHOWN = ArrayList<EqBarsView>()
         private var scheduled = false
         private var lastFrame = 0L
         /** When not negative: every bar view stands still, drawn at this moment of the wave (for pictures and tests). */
@@ -319,6 +495,12 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             Choreographer.getInstance().postFrameCallbackDelayed(FRAME, FRAME_DELAY_MS)
         }
 
+        /** Another design was chosen: every bar view on the screen takes it at once. */
+        @JvmStatic
+        fun styleChanged() {
+            for (v in SHOWN.toTypedArray()) v.takeNewStyle()
+        }
+
         /** How many bar views the clock is moving right now. */
         @JvmStatic
         fun runningCount(): Int = RUNNING.size
@@ -342,6 +524,19 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             scheduled = false
             lastFrame = 0
             pinned = -1
+        }
+
+        /**
+         * How many bars a design really draws where `bars` are asked for. On the big picture, caps,
+         * bubbles and light need wider bars to be seen from a car seat, and a calm line needs fewer
+         * points; the small bars of a row or a button stay as they are.
+         */
+        @JvmStatic
+        fun countFor(look: Int, bars: Int): Int = when {
+            bars <= 16 -> bars
+            look == STYLE_LINE -> bars / 3
+            look == STYLE_FLOATING || look == STYLE_BUBBLES || look == STYLE_GLOW -> bars / 2
+            else -> bars
         }
 
         // ---- the motion itself (pure, so it can be tested) --------------------------------------------
@@ -369,6 +564,22 @@ class EqBarsView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             val rest = REST[bar % REST.size] * restScale
             val playing = PLAYING_MIN + (1f - PLAYING_MIN) * wave(bar, timeMs)
             return rest + (playing - rest) * moving
+        }
+
+        /**
+         * Where the cap of a bar floats: it is thrown up by the bar's last jump and falls from there,
+         * slowly at first. It is worked out from the wave alone, so nothing has to be remembered
+         * between two pictures. Never lower than the bar itself.
+         */
+        @JvmStatic
+        fun capHeight(bar: Int, timeMs: Long, moving: Float, restScale: Float): Float {
+            var highest = 0f
+            for (k in 0 until CAP_STEPS) {
+                val ago = k * CAP_STEP_MS
+                val fallen = CAP_FALL * (ago / 1000f) * (ago / 1000f) * moving
+                highest = maxOf(highest, height(bar, timeMs - ago, moving, restScale) - fallen)
+            }
+            return highest
         }
 
         /**

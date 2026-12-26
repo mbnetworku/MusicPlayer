@@ -311,7 +311,7 @@ class NewDesignTest {
         b.findViewById<RadioGroup>(R.id.theme_group).check(R.id.theme_dark)
         assertEquals(Appearance.DARK, prefs.themeMode())
         val c = open(SettingsActivity::class.java).get()
-        c.findViewById<RadioGroup>(R.id.bar_style_group).check(R.id.bar_style_none)
+        c.findViewById<BarStylePicker>(R.id.bar_style_group).tile(EqBarsView.STYLE_NONE).performClick()
         assertEquals(EqBarsView.STYLE_NONE, prefs.barStyle())
         val d = open(SettingsActivity::class.java).get()
         d.findViewById<View>(R.id.row_vibrate).performClick()   // a whole row is a switch

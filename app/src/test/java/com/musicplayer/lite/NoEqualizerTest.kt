@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.Application
 import android.view.View
 import android.widget.ListView
-import android.widget.RadioGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -49,7 +48,7 @@ class NoEqualizerTest {
     fun noneIsAFifthChoiceThatIsSaved() {
         prefs.setBarStyle(EqBarsView.STYLE_NONE)
         assertEquals(EqBarsView.STYLE_NONE, prefs.barStyle())
-        prefs.setBarStyle(5)
+        prefs.setBarStyle(10)
         assertEquals("a bad value still falls back to bars", 0, prefs.barStyle())
     }
 
@@ -59,11 +58,10 @@ class NoEqualizerTest {
             prefs.setDesign(design)
             prefs.setBarStyle(0)
             val a = open(SettingsActivity::class.java).get()
-            val g = a.findViewById<RadioGroup>(R.id.bar_style_group)
-            assertEquals(5, g.childCount)
-            g.check(R.id.bar_style_none)
+            val g = a.findViewById<BarStylePicker>(R.id.bar_style_group)
+            g.tile(EqBarsView.STYLE_NONE).performClick()
             assertEquals(EqBarsView.STYLE_NONE, prefs.barStyle())
-            g.check(R.id.bar_style_wave)
+            g.tile(EqBarsView.STYLE_WAVE).performClick()
             assertEquals(EqBarsView.STYLE_WAVE, prefs.barStyle())
         }
     }

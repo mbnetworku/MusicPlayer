@@ -17,10 +17,22 @@
 
         <LinearLayout style="@style/TopBar">
 
+            <ImageButton
+                android:id="@+id/btn_settings"
+                style="@style/IconButton"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_circle_tint"
+                android:contentDescription="@string/menu_settings"
+                android:src="@drawable/ic_settings"
+                android:tag="glass:pill"
+                tools:ignore="InconsistentLayout" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="0dp"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="@string/now_playing" />
 
             <ImageButton

@@ -11,12 +11,14 @@
     <dimen name="text_np_artist">13sp</dimen>
     <dimen name="np_art_pad">8dp</dimen>
     <dimen name="np_bars_height">84dp</dimen>
-    <dimen name="ctl_vpad">0dp</dimen>
+    <dimen name="ctl_vpad">3dp</dimen>
+    <dimen name="ctl_bar">44dp</dimen>
+    <dimen name="ctl_light">19dp</dimen>
     <dimen name="ctl_small">44dp</dimen>
-    <dimen name="ctl_mid">52dp</dimen>
+    <dimen name="ctl_mid">44dp</dimen>
     <dimen name="ctl_big">64dp</dimen>
     <dimen name="ctl_small_pad">10dp</dimen>
-    <dimen name="ctl_mid_pad">10dp</dimen>
+    <dimen name="ctl_mid_pad">7dp</dimen>
     <dimen name="ctl_big_pad">10dp</dimen>
 
     <dimen name="eq_curve_height">72dp</dimen>

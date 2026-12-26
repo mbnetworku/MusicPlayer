@@ -104,6 +104,8 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
 
     private var rows: List<Row> = emptyList()
     private var currentId = -1L
+    /** The playing song itself: a folder, album or artist that holds it is marked too. */
+    private var currentTrack: Track? = null
     /** The music is playing (the bars on the current row move) or paused (they rest). */
     private var playing = false
     /** When set (the queue screen), the playing row is picked by position, not by track id. */
@@ -130,10 +132,28 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
         notifyDataSetChanged()
     }
 
-    fun setCurrentTrack(id: Long) {
-        if (id == currentId) return
+    /** Marks the row with this [id] as playing. [track] is the playing song; its folder or album is marked too. */
+    fun setCurrentTrack(id: Long, track: Track? = null) {
+        if (id == currentId && track === currentTrack) return
         currentId = id
+        currentTrack = track
         notifyDataSetChanged()
+    }
+
+    /** The position of the marked song, or else of the folder, album or artist it is in; -1 when there is none. */
+    fun currentRow(): Int {
+        val song = rows.indexOfFirst { isCurrent(it) }
+        return if (song >= 0) song else rows.indexOfFirst { holdsCurrent(it) }
+    }
+
+    /** True for a folder, album or artist that has the playing song in it. */
+    private fun holdsCurrent(r: Row): Boolean {
+        val t = currentTrack ?: return false
+        return when (val tag = r.tag) {
+            is FolderTree.Entry -> t.dir == tag.node.path || t.dir.startsWith(tag.node.path + "/")
+            is Library.Group -> r.type == GROUP && tag.tracks.any { it.id == t.id }
+            else -> false
+        }
     }
 
     fun setPlaying(on: Boolean) {
@@ -221,7 +241,7 @@ class RowAdapter(private val context: Context, private val headerListener: Heade
         }
         val current = isCurrent(r)
         h.title.text = r.title
-        h.title.setTextColor(if (current) nowPlayingColor else primary)
+        h.title.setTextColor(if (current || holdsCurrent(r)) nowPlayingColor else primary)
         // The song's place in the list: 1, 2, 3 ... The playing one is in the accent colour.
         h.number.visibility = if (r.type == TRACK) View.VISIBLE else View.GONE
         if (r.type == TRACK) {
