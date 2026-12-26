@@ -15,7 +15,7 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 <a href="https://github.com/mbnetworku/MusicPlayer/releases/latest"><img src="https://img.shields.io/github/v/release/mbnetworku/MusicPlayer?label=version&color=E5202B&style=for-the-badge" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 and newer">
-<img src="https://img.shields.io/badge/APK-230%20KB-555555?style=for-the-badge" alt="APK size 230 KB">
+<img src="https://img.shields.io/badge/APK-250%20KB-555555?style=for-the-badge" alt="APK size 250 KB">
 <a href="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml"><img src="https://github.com/mbnetworku/MusicPlayer/actions/workflows/build.yml/badge.svg" alt="Build status" height="28"></a>
 
 <br><br>
@@ -28,8 +28,8 @@ Plays the songs on your phone or USB drive &nbsp;·&nbsp; folders, albums and a 
 
 | | |
 |---|---|
-| **Latest version** | **3.4.4**, 19 November 2026 · [what's new](#whats-new) |
-| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 230 KB · Android 8.0 or newer |
+| **Latest version** | **3.5.0**, 26 December 2026 · [what's new](#whats-new) |
+| **Get it** | [**MusicPlayer.apk**](https://github.com/mbnetworku/MusicPlayer/releases/latest/download/MusicPlayer.apk) · 250 KB · Android 8.0 or newer |
 | **All versions** | [the Releases page](https://github.com/mbnetworku/MusicPlayer/releases) · [version history](#versions) |
 
 **Install it in three steps**
@@ -46,6 +46,8 @@ Good to know:
 * From a computer you can also use `adb install -r MusicPlayer.apk`.
 
 ## What's new
+
+**3.5.0**: the app now works with a TV remote and has a tile on the TV home screen. Buttons share one glass look and plain colour. On wide screens the lists and buttons are smaller, Play all and Shuffle sit beside the title, and you can drag the line between the player and the songs to make the player any width. The equalizer has nine more presets, and the app opens again where you left it.
 
 **3.4.4**: on car screens the lists are more compact, so more fits on the screen: rows, folder pictures, the Play all and Shuffle buttons and the title are smaller. Two USB drives now show as "USB drive 1" and "USB drive 2", and the song count at the top of Folders matches the list.
 
@@ -107,7 +109,8 @@ Every row is a release you can download. Newest first.
 
 | Version | Date | What changed |
 |---|---|---|
-| **[3.4.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.4)** (latest) | 2026-11-19 | A more compact car screen; two USB drives are numbered. |
+| **[3.5.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.5.0)** (latest) | 2026-12-26 | TV remote, matching glass buttons, a player you can drag to any width, more equalizer presets. |
+| [3.4.4](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.4) | 2026-11-19 | A more compact car screen; two USB drives are numbered. |
 | [3.4.3](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.3) | 2026-11-19 | The volume slider follows the car's volume and is easy to drag. |
 | [3.4.1](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.1) | 2026-11-19 | The bottom buttons' names are no longer cut off on car screens. |
 | [3.4.0](https://github.com/mbnetworku/MusicPlayer/releases/tag/v3.4.0) | 2026-11-19 | The app is now written in Kotlin. It works the same as before. |
@@ -196,7 +199,7 @@ The app remembers your queue and position and carries on where you left off.
 ### On a car head unit
 
 * Install the APK from a USB stick, then put your music on a USB drive or SD card. If it does not appear after plugging it in, use **Scan storage for music**.
-* On screens at least 640 dp wide and 400 dp tall in landscape (most head units), the player sits on the left and the library on the right. Rows are larger and the play button is 96 dp. The volume slider is hidden there, because a car has its own volume.
+* On screens at least 640 dp wide and 400 dp tall in landscape (most head units), the player sits on the left and the library on the right. Drag the line between them to change the width of the player. The volume slider is hidden there, because a car has its own volume.
 * Steering-wheel keys, Bluetooth and headset buttons send standard media keys, which the app handles (not yet verified on a real head unit).
 * The equalizer uses the audio effects built into Android. Some head units process sound in their own DSP instead; the screen says so when Android's equalizer is not available.
 * Updates need the head unit to be online and to let apps install packages. Where that is blocked, install new versions from a USB stick as before.
@@ -312,6 +315,7 @@ The app remembers your queue and position and carries on where you left off.
 ## Status and limits
 
 * **Checked:** 428 automated tests, Android lint, and a release build whose version, signature and permissions were inspected with `apksigner` and `aapt2`. The screens were rendered in every look.
+* Version 3.5.0 was tried on one Android 12 TV box. The remote cannot yet move up to Play all on an album page.
 * **Not yet run on many real phones or car stereos.** Actual sound output, the hardware equalizer, notifications, head-unit details, and how the new features feel on a real device have not been checked. This includes swiping the cover, dragging the player down, the volume slider, the ambient drift and the New design (which was checked by tests and by renders of the real screens, not on a real phone or car stereo).
 * **Vibrating with the music** reads each song file once, which uses some battery. Its strength control depends on your phone: a phone that cannot vary the strength buzzes at one strength.
 * The glass look is see-through but not blurred (see above).
